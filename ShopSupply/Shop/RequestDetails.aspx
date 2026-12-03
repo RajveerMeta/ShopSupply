@@ -59,11 +59,67 @@
                 </div>
 
                 <div class="shop-header-actions" id="actionButtonGroup">
-                    <button type="button" class="btn-shop btn-shop-danger btn-shop-sm" onclick="if(confirm('Decline this proposal from Kaveri Supermarket?')) { document.getElementById('reqStatusBadge').className='badge-pill status-rejected'; document.getElementById('reqStatusBadge').innerHTML='Declined'; ShopSupply.showToast('Proposal declined.'); }">&#10006; Decline</button>
+                    <button type="button" class="btn-shop btn-shop-danger btn-shop-sm" onclick="if(confirm('Decline this request?')) { setStatusStep('declined'); }">&#10006; Decline</button>
                     <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="ShopSupply.openModal('counterModal');">&#8646; Counter Offer</button>
-                    <button type="button" class="btn-shop btn-shop-primary btn-shop-sm" onclick="document.getElementById('reqStatusBadge').className='badge-pill status-active'; document.getElementById('reqStatusBadge').innerHTML='Accepted'; ShopSupply.showToast('Accepted proposal! Gate pass generated.');">&#10004; Accept &amp; Issue Gate Pass</button>
+                    <button type="button" class="btn-shop btn-shop-primary btn-shop-sm" onclick="setStatusStep('accepted');">&#10004; Accept</button>
+                    <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="setStatusStep('dispatched');">Mark Dispatched</button>
+                    <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="setStatusStep('completed');">Mark Completed</button>
                 </div>
             </header>
+
+            <!-- Two-Shop Route Connection Card & Status Timeline -->
+            <div class="shop-card" style="margin-bottom:1.75rem;">
+                <div class="shop-card-header">
+                    <h3 class="shop-card-title">Shop-to-Shop Connection</h3>
+                    <span class="badge-pill status-pending" style="font-size:10.5px;">Direct Exchange Route</span>
+                </div>
+                <div class="shop-card-body">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center;">
+                        <div>
+                            <div class="route" style="padding:8px 0;">
+                                <div class="shop-avatar avatar-orange">KS</div>
+                                <div class="route-copy">
+                                    <strong>Requesting Shop: Kaveri Supermarket</strong>
+                                    <span>Jayanagar 4th Block &bull; 5.4 km away</span>
+                                </div>
+                                <span class="route-arrow">&#8594;</span>
+                            </div>
+                            <div class="route-line" style="height:18px; margin-left:19px;">
+                                <span></span><span></span>
+                            </div>
+                            <div class="route route-two" style="padding:8px 0;">
+                                <div class="shop-avatar avatar-cream">GV</div>
+                                <div class="route-copy">
+                                    <strong>Supplying Shop: Green Valley Provisions</strong>
+                                    <span>Indiranagar &bull; Verified Supplier</span>
+                                </div>
+                                <span class="route-check">&#10003;</span>
+                            </div>
+                        </div>
+
+                        <!-- 4-Step Status Timeline -->
+                        <div style="background:var(--cream); border:1px solid var(--line); border-radius:var(--radius-sm); padding:1rem 1.25rem;">
+                            <div style="font:600 10.5px var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:12px;">
+                                Fulfillment Status Timeline
+                            </div>
+                            <div id="statusTimeline" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; text-align:center;">
+                                <div class="timeline-step is-done" data-step="requested" style="padding:8px 6px; border-radius:6px; background:var(--status-active-bg); border:1px solid var(--status-active-border); color:var(--status-active-text); font:700 11px var(--mono);">
+                                    1. Requested
+                                </div>
+                                <div class="timeline-step" data-step="accepted" style="padding:8px 6px; border-radius:6px; background:var(--paper); border:1px solid var(--line); color:var(--muted); font:600 11px var(--mono);">
+                                    2. Accepted
+                                </div>
+                                <div class="timeline-step" data-step="dispatched" style="padding:8px 6px; border-radius:6px; background:var(--paper); border:1px solid var(--line); color:var(--muted); font:600 11px var(--mono);">
+                                    3. Dispatched
+                                </div>
+                                <div class="timeline-step" data-step="completed" style="padding:8px 6px; border-radius:6px; background:var(--paper); border:1px solid var(--line); color:var(--muted); font:600 11px var(--mono);">
+                                    4. Completed
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- Main Layout: Product & Buyer Details -->
             <div class="details-grid">
@@ -256,4 +312,45 @@
     </div>
 
     <script src="<%= ResolveUrl("~/Scripts/shop.js") %>"></script>
+    <script>
+        function setStatusStep(step) {
+            var badge = document.getElementById('reqStatusBadge');
+            var order = ['requested', 'accepted', 'dispatched', 'completed'];
+            var steps = document.querySelectorAll('#statusTimeline .timeline-step');
+
+            if (step === 'declined') {
+                if (badge) {
+                    badge.className = 'badge-pill status-rejected';
+                    badge.innerHTML = '<span class="badge-dot"></span> Declined';
+                }
+                if (window.ShopSupply) ShopSupply.showToast('Proposal declined.');
+                return;
+            }
+
+            var targetIdx = order.indexOf(step);
+            steps.forEach(function (el) {
+                var idx = order.indexOf(el.getAttribute('data-step'));
+                if (idx <= targetIdx) {
+                    el.style.background = 'var(--status-active-bg)';
+                    el.style.borderColor = 'var(--status-active-border)';
+                    el.style.color = 'var(--status-active-text)';
+                    el.style.fontWeight = '700';
+                } else {
+                    el.style.background = 'var(--paper)';
+                    el.style.borderColor = 'var(--line)';
+                    el.style.color = 'var(--muted)';
+                    el.style.fontWeight = '600';
+                }
+            });
+
+            if (badge) {
+                badge.className = 'badge-pill ' + (step === 'dispatched' ? 'status-reserved' : 'status-active');
+                var label = step.charAt(0).toUpperCase() + step.slice(1);
+                badge.innerHTML = '<span class="badge-dot"></span> ' + label;
+            }
+            if (window.ShopSupply) {
+                ShopSupply.showToast('Status updated to ' + step.charAt(0).toUpperCase() + step.slice(1) + '.');
+            }
+        }
+    </script>
 </asp:Content>

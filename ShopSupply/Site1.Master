@@ -15,9 +15,9 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Manrope:wght@700;800&display=swap"
         rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="styles-home.css" />
-    <link rel="stylesheet" href="./Content/site.css" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/styles.css") %>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/styles-home.css") %>" />
+    <link rel="stylesheet" href="<%= ResolveUrl("~/Content/site.css") %>" />
 
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
@@ -28,7 +28,7 @@
             <div class="announcement-inner">
                 <span class="live-dot" aria-hidden="true"></span>
                 <span>Helping local shops keep more customers supplied</span>
-                <a href="#how-it-works">See how it works <span aria-hidden="true">&#8599;</span></a>
+                <a href="<%= ResolveUrl("~/Pages/HowItWorks.aspx") %>">See how it works <span aria-hidden="true">&#8599;</span></a>
             </div>
         </div>
 
@@ -66,12 +66,22 @@
 
                         <!-- Navigation for logged-in users -->
                         <asp:View ID="vwLoggedIn" runat="server">
-                            <a href="<%= ResolveUrl("~/Shop/PostStock.aspx") %>">Post Stock</a>
+                            <a href="<%= ResolveUrl("~/Shop/PostStock.aspx") %>">Post Stock / Need</a>
                             <a href="<%= ResolveUrl("~/Shop/MyStock.aspx") %>">My Stock</a>
                             <a href="<%= ResolveUrl("~/Shop/Requests.aspx") %>">Requests</a>
                             <a href="<%= ResolveUrl("~/Shop/Notifications.aspx") %>">Notifications</a>
                             <a href="<%= ResolveUrl("~/Shop/Dashboard.aspx") %>">My Shop</a>
                             <asp:LinkButton ID="lbLogout" runat="server" OnClick="Logout_Click" CssClass="nav-logout">
+                                Logout <span aria-hidden="true">&#8599;</span>
+                            </asp:LinkButton>
+                        </asp:View>
+
+                        <!-- Navigation for admin users -->
+                        <asp:View ID="vwAdmin" runat="server">
+                            <a href="<%= ResolveUrl("~/Admin/Dashboard.aspx") %>">Admin Panel</a>
+                            <a href="<%= ResolveUrl("~/Admin/ManageShops.aspx") %>">Shopkeepers</a>
+                            <a href="<%= ResolveUrl("~/Admin/ManageListings.aspx") %>">Needs &amp; Surplus</a>
+                            <asp:LinkButton ID="lbAdminLogout" runat="server" OnClick="Logout_Click" CssClass="nav-logout">
                                 Logout <span aria-hidden="true">&#8599;</span>
                             </asp:LinkButton>
                         </asp:View>
@@ -365,7 +375,7 @@
             <footer class="site-footer" id="footer">
                 <div class="footer-main">
                     <div class="footer-intro">
-                        <a class="brand brand-footer" href="<%= ResolveUrl("~/Default.aspx") %>"><span class="brand-mark" aria-hidden="true">
+                        <a class="brand brand-footer" href="<%= ResolveUrl("~/Home.aspx") %>"><span class="brand-mark" aria-hidden="true">
                             <img src="<%= ResolveUrl("~/logo-clean.png") %>" alt="ShopSupply" /></span><span class="brand-name">shop<span>supply</span></span></a>
                         <p>
                             Better stocked shops.<br />
@@ -395,7 +405,7 @@
             </footer>
         </asp:ContentPlaceHolder>
 
-        <script src="script.js"></script>
+        <script src="<%= ResolveUrl("~/script.js") %>"></script>
     </form>
 </body>
 </html>

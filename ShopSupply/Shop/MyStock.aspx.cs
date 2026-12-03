@@ -83,10 +83,12 @@ namespace ShopSupply.Shop
                 string name = rowView["ProductName"] != null ? rowView["ProductName"].ToString() : "";
                 string cat = rowView["Category"] != null ? rowView["Category"].ToString() : "";
                 string status = rowView["Status"] != null ? rowView["Status"].ToString() : "";
+                string code = rowView["ProductCode"] != null ? rowView["ProductCode"].ToString() : "";
 
                 e.Row.Attributes["data-name"] = name;
                 e.Row.Attributes["data-category"] = cat;
                 e.Row.Attributes["data-status"] = GetStatusClass(status);
+                e.Row.Attributes["data-post-type"] = IsNeedPost(status, code) ? "need" : "surplus";
             }
         }
 
@@ -135,10 +137,70 @@ namespace ShopSupply.Shop
         {
             if (string.IsNullOrEmpty(status)) return "active";
             string s = status.Trim().ToLower();
+            if (s.Contains("need")) return "pending";
             if (s.Contains("low")) return "low";
             if (s.Contains("reserve")) return "reserved";
             if (s.Contains("pause") || s.Contains("inactive")) return "inactive";
             return "active";
+        }
+
+        public bool IsNeedPost(string status, string code)
+        {
+            if (!string.IsNullOrEmpty(status) && status.Trim().Equals("Need", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            if (!string.IsNullOrEmpty(code) && code.Trim().StartsWith("NEED-", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        public string GetPostTypeLabel(string status, string code)
+        {
+            return IsNeedPost(status, code) ? "NEED" : "SURPLUS";
+        }
+
+        public string GetPostTypeClass(string status, string code)
+        {
+            return IsNeedPost(status, code) ? "pending" : "active";
+        }
+
+        public string GetQuantityDisplay(object qtyObj, object unitObj, object descObj, object statusObj, object codeObj)
+        {
+            string qty = qtyObj != null ? qtyObj.ToString() : "0";
+            string unit = unitObj != null ? unitObj.ToString() : "units";
+            string desc = descObj != null ? descObj.ToString() : "";
+            string status = statusObj != null ? statusObj.ToString() : "";
+            string code = codeObj != null ? codeObj.ToString() : "";
+
+            if (IsNeedPost(status, code))
+            {
+                string remaining = "";
+                if (desc.Contains("[NeedMeta]"))
+                {
+                    int idx = desc.IndexOf("[NeedMeta]");
+                    string meta = desc.Substring(idx);
+                    foreach (string part in meta.Split('|'))
+                    {
+                        string p = part.Trim();
+                        if (p.StartsWith("Remaining:"))
+                        {
+                            remaining = p.Replace("Remaining:", "").Trim();
+                            break;
+                        }
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(remaining))
+                {
+                    return remaining + " left &bull; Needs " + qty + " " + unit;
+                }
+                return "Needs " + qty + " " + unit;
+            }
+
+            return qty + " " + unit + " available";
         }
 
         public string GetProductThumb(string name, string code)

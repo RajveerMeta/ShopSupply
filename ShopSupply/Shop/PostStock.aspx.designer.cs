@@ -11,13 +11,20 @@ namespace ShopSupply.Shop
 {
     public partial class PostStock
     {
+        protected global::System.Web.UI.WebControls.HiddenField hfPostMode;
         protected global::System.Web.UI.WebControls.Literal litPageTitle;
         protected global::System.Web.UI.WebControls.Literal litPageSubtitle;
         protected global::System.Web.UI.WebControls.Label lblError;
         protected global::System.Web.UI.WebControls.TextBox txtProductName;
         protected global::System.Web.UI.WebControls.DropDownList ddlCategory;
         protected global::System.Web.UI.WebControls.TextBox txtBrand;
+        protected global::System.Web.UI.WebControls.DropDownList ddlNeedUnit;
         protected global::System.Web.UI.WebControls.TextBox txtDescription;
+        protected global::System.Web.UI.WebControls.TextBox txtRemainingQty;
+        protected global::System.Web.UI.WebControls.TextBox txtNeededQty;
+        protected global::System.Web.UI.WebControls.DropDownList ddlUrgency;
+        protected global::System.Web.UI.WebControls.TextBox txtTargetPrice;
+        protected global::System.Web.UI.WebControls.TextBox txtNeedNotes;
         protected global::System.Web.UI.WebControls.TextBox txtQuantity;
         protected global::System.Web.UI.WebControls.DropDownList ddlUnit;
         protected global::System.Web.UI.WebControls.TextBox txtOriginalPrice;

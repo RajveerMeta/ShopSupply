@@ -57,7 +57,7 @@
                 </div>
 
                 <div class="shop-header-actions">
-                    <button type="button" id="btnMarkAllRead" class="btn-shop btn-shop-outline btn-shop-sm">&#10003; Mark All as Read</button>
+                    <button type="button" id="btnMarkAllRead" class="btn-shop btn-shop-outline btn-shop-sm" onclick="markAllNotificationsRead();">&#10003; Mark All Read</button>
                     <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="if(confirm('Clear read notifications?')) ShopSupply.showToast('Cleared read items');">&#128465; Clear Read</button>
                 </div>
             </header>
@@ -65,106 +65,118 @@
             <!-- Notification Filter Tabs -->
             <div class="shop-toolbar" style="margin-bottom:1.5rem;">
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="filter-tab-pill notif-filter-tab is-active" data-cat="all">All Notifications (7)</button>
-                    <button type="button" class="filter-tab-pill notif-filter-tab" data-cat="requests">Requests &amp; Trade (3)</button>
-                    <button type="button" class="filter-tab-pill notif-filter-tab" data-cat="stock">Inventory Alerts (2)</button>
-                    <button type="button" class="filter-tab-pill notif-filter-tab" data-cat="system">System &amp; Verification (2)</button>
+                    <button type="button" class="filter-tab-pill notif-filter-tab is-active" data-cat="all">All</button>
+                    <button type="button" class="filter-tab-pill notif-filter-tab" data-cat="urgent-needs">Urgent Needs</button>
+                    <button type="button" class="filter-tab-pill notif-filter-tab" data-cat="request-updates">Request Updates</button>
+                    <button type="button" class="filter-tab-pill notif-filter-tab" data-cat="connections">Connections</button>
                 </div>
             </div>
 
             <!-- Notifications Stream -->
             <div class="notifications-list">
                 
-                <!-- Notification 1 (Unread Request) -->
-                <article class="notification-item is-unread" data-cat="requests">
-                    <div class="notification-icon-box">&#129309;</div>
-                    <div class="notification-content">
-                        <h2 class="notification-title">New Stock Request Received (#REQ-1042)</h2>
-                        <p class="notification-desc">
-                            <strong>Kaveri Supermarket</strong> in Jayanagar submitted a purchase proposal for <strong>30 packets of Fortune Sunlite Sunflower Oil 1L</strong> at &#8377;115/packet (Total: &#8377;3,450).
-                        </p>
-                        <div class="notification-time">25 minutes ago &bull; Requests Category</div>
-                    </div>
-                    <div class="notification-actions">
-                        <a href="RequestDetails.aspx?id=REQ-1042" class="btn-shop btn-shop-primary btn-shop-sm">Review Proposal &rarr;</a>
-                        <button type="button" class="btn-action-icon" title="Mark as read" onclick="this.closest('.notification-item').classList.remove('is-unread'); ShopSupply.showToast('Marked as read');">&#10003;</button>
-                    </div>
-                </article>
-
-                <!-- Notification 2 (Unread Request) -->
-                <article class="notification-item is-unread" data-cat="requests">
-                    <div class="notification-icon-box">&#128666;</div>
-                    <div class="notification-content">
-                        <h2 class="notification-title">Outgoing Order Confirmed (#OUT-508)</h2>
-                        <p class="notification-desc">
-                            <strong>Balaji Traders &amp; Wholesalers (Chickpet)</strong> has accepted your purchase proposal for <strong>100 packets of Tata Salt 1kg</strong> at &#8377;22/packet. Handover is ready.
-                        </p>
-                        <div class="notification-time">2 hours ago &bull; Trade Fulfillment</div>
-                    </div>
-                    <div class="notification-actions">
-                        <a href="Requests.aspx" class="btn-shop btn-shop-outline btn-shop-sm">View Handover OTP &rarr;</a>
-                        <button type="button" class="btn-action-icon" title="Mark as read" onclick="this.closest('.notification-item').classList.remove('is-unread'); ShopSupply.showToast('Marked as read');">&#10003;</button>
-                    </div>
-                </article>
-
-                <!-- Notification 3 (Unread Stock Alert) -->
-                <article class="notification-item is-unread" data-cat="stock">
+                <!-- Notification 1 (Unread Urgent Need) -->
+                <article class="notification-item is-unread" data-cat="urgent-needs">
                     <div class="notification-icon-box">&#9888;</div>
                     <div class="notification-content">
-                        <h2 class="notification-title">Low Stock Alert on Listed Item</h2>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                            <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">URGENT NEED</span>
+                            <span style="font:11px var(--mono); color:var(--muted);">1.2 km away</span>
+                        </div>
+                        <h2 class="notification-title">Kaveri Supermarket has 5 caps left &bull; Needs 15 Caps</h2>
                         <p class="notification-desc">
-                            Your active listing for <strong>Real Fruit Power Mixed Fruit Juice 1L</strong> has reached low inventory threshold with only <strong>8 cartons</strong> remaining.
+                            <strong>Kaveri Supermarket</strong> (Indiranagar) is running low on <strong>28mm Bottle Caps</strong> and posted an urgent Need Request for 15 caps.
                         </p>
-                        <div class="notification-time">5 hours ago &bull; Stock Alerts</div>
+                        <div class="notification-time">10 minutes ago &bull; Urgent Needs</div>
                     </div>
                     <div class="notification-actions">
-                        <a href="MyStock.aspx" class="btn-shop btn-shop-outline btn-shop-sm">Manage Inventory &rarr;</a>
-                        <button type="button" class="btn-action-icon" title="Mark as read" onclick="this.closest('.notification-item').classList.remove('is-unread'); ShopSupply.showToast('Marked as read');">&#10003;</button>
+                        <a href="Requests.aspx?mode=fulfill&item=caps" class="btn-shop btn-shop-primary btn-shop-sm">Accept &amp; Supply &rarr;</a>
+                        <button type="button" class="btn-action-icon" title="Mark as read" onclick="markOneRead(this);">&#10003;</button>
                     </div>
                 </article>
 
-                <!-- Notification 4 (Read Stock Benchmark) -->
-                <article class="notification-item" data-cat="stock">
-                    <div class="notification-icon-box">&#128200;</div>
+                <!-- Notification 2 (Unread Request Update) -->
+                <article class="notification-item is-unread" data-cat="request-updates">
+                    <div class="notification-icon-box">&#10004;</div>
                     <div class="notification-content">
-                        <h2 class="notification-title">Surplus Price Benchmark Update</h2>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                            <span class="badge-pill status-active" style="font-size:10px; padding:2px 8px;">REQUEST UPDATE</span>
+                            <span style="font:11px var(--mono); color:var(--muted);">#NEED-201</span>
+                        </div>
+                        <h2 class="notification-title">Metro Mart accepted your 15-Cap Need Request</h2>
                         <p class="notification-desc">
-                            Basmati rice listings across Bengaluru independent shops traded at an average of <strong>&#8377;465 per 5kg bag</strong> today. Your listed price of &#8377;460 is highly competitive.
+                            <strong>Metro Mart</strong> confirmed they have surplus 28mm Bottle Caps and accepted your Need Request. Ready for handover today.
                         </p>
-                        <div class="notification-time">Yesterday at 6:45 PM &bull; Market Trends</div>
+                        <div class="notification-time">35 minutes ago &bull; Request Updates</div>
                     </div>
                     <div class="notification-actions">
-                        <a href="StockDetails.aspx?id=2" class="btn-shop btn-shop-outline btn-shop-sm">View Item</a>
+                        <a href="RequestDetails.aspx?id=NEED-201" class="btn-shop btn-shop-outline btn-shop-sm">View Timeline &rarr;</a>
+                        <button type="button" class="btn-action-icon" title="Mark as read" onclick="markOneRead(this);">&#10003;</button>
+                    </div>
+                </article>
+
+                <!-- Notification 3 (Unread Connection Invite) -->
+                <article class="notification-item is-unread" data-cat="connections">
+                    <div class="notification-icon-box">&#129309;</div>
+                    <div class="notification-content">
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                            <span class="badge-pill status-reserved" style="font-size:10px; padding:2px 8px;">CONNECTION</span>
+                            <span style="font:11px var(--mono); color:var(--muted);">Verified Partner</span>
+                        </div>
+                        <h2 class="notification-title">Shop B Packaging invited you to connect</h2>
+                        <p class="notification-desc">
+                            <strong>Shop B Packaging</strong> (Koramangala) wants to join your preferred local supply network for faster Need &amp; Surplus matching.
+                        </p>
+                        <div class="notification-time">2 hours ago &bull; Connections</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button type="button" class="btn-shop btn-shop-primary btn-shop-sm" onclick="this.textContent='Connected \u2713'; this.disabled=true; markOneRead(this); ShopSupply.showToast('Connection accepted!');">Accept Connection</button>
+                        <a href="Profile.aspx" class="btn-shop btn-shop-outline btn-shop-sm">View Profile</a>
+                    </div>
+                </article>
+
+                <!-- Notification 4 (Read Urgent Need) -->
+                <article class="notification-item" data-cat="urgent-needs">
+                    <div class="notification-icon-box">&#128200;</div>
+                    <div class="notification-content">
+                        <h2 class="notification-title">FreshJuice Corner needs 50 PET Bottles</h2>
+                        <p class="notification-desc">
+                            <strong>FreshJuice Corner</strong> (HSR Layout) has 12 bottles left and needs 50 units of 500ml PET Bottles today.
+                        </p>
+                        <div class="notification-time">Yesterday at 6:45 PM &bull; Urgent Needs</div>
+                    </div>
+                    <div class="notification-actions">
+                        <a href="Requests.aspx?mode=fulfill&item=bottles" class="btn-shop btn-shop-outline btn-shop-sm">Accept &amp; Supply &rarr;</a>
                     </div>
                 </article>
 
                 <!-- Notification 5 (Read Request Completed) -->
-                <article class="notification-item" data-cat="requests">
+                <article class="notification-item" data-cat="request-updates">
                     <div class="notification-icon-box">&#10004;</div>
                     <div class="notification-content">
                         <h2 class="notification-title">Stock Exchange Completed (#REQ-1018)</h2>
                         <p class="notification-desc">
                             Exchange with <strong>Sri Ganesh Mart</strong> for 15 bags Basmati Rice was finalized. Payment of <strong>&#8377;6,900</strong> confirmed via UPI. Trade rating +5 stars recorded.
                         </p>
-                        <div class="notification-time">Yesterday at 4:30 PM &bull; Requests Category</div>
+                        <div class="notification-time">Yesterday at 4:30 PM &bull; Request Updates</div>
                     </div>
                     <div class="notification-actions">
                         <span class="badge-pill status-active" style="font-size:10.5px;">Completed</span>
                     </div>
                 </article>
 
-                <!-- Notification 6 (Read System Verification) -->
-                <article class="notification-item" data-cat="system">
+                <!-- Notification 6 (Read Connection) -->
+                <article class="notification-item" data-cat="connections">
                     <div class="notification-icon-box">&#127978;</div>
                     <div class="notification-content">
                         <h2 class="notification-title">Annual GSTIN Verification Renewed</h2>
                         <p class="notification-desc">
-                            Your store GSTIN <strong>29AAAAA0000A1Z5</strong> and trade license verification has been confirmed for 2026-2027. Your Verified Supplier Tier 2 badge remains active.
+                            Your store GSTIN <strong>29AAAAA0000A1Z5</strong> and trade license verification has been confirmed for 2026-2027. Your Verified Supplier badge remains active.
                         </p>
-                        <div class="notification-time">3 days ago &bull; Compliance &amp; Verification</div>
+                        <div class="notification-time">3 days ago &bull; Connections &amp; Verification</div>
                     </div>
                     <div class="notification-actions">
-                        <a href="Profile.aspx" class="btn-shop btn-shop-outline btn-shop-sm">Inspect Badge</a>
+                        <a href="Profile.aspx" class="btn-shop btn-shop-outline btn-shop-sm">View Profile</a>
                     </div>
                 </article>
 
@@ -190,4 +202,36 @@
     </div>
 
     <script src="<%= ResolveUrl("~/Scripts/shop.js") %>"></script>
+    <script>
+        function updateUnreadCounters() {
+            var unread = document.querySelectorAll('.notification-item.is-unread').length;
+            var badge = document.getElementById('unreadCountBadge');
+            var subBadge = document.getElementById('subnavBadge');
+            if (badge) badge.textContent = unread + ' Unread';
+            if (subBadge) subBadge.textContent = unread;
+        }
+        function markOneRead(btn) {
+            var item = btn.closest('.notification-item');
+            if (item) item.classList.remove('is-unread');
+            updateUnreadCounters();
+            if (window.ShopSupply) ShopSupply.showToast('Marked as read');
+        }
+        function markAllNotificationsRead() {
+            document.querySelectorAll('.notification-item.is-unread').forEach(function (el) {
+                el.classList.remove('is-unread');
+            });
+            updateUnreadCounters();
+            if (window.ShopSupply) ShopSupply.showToast('All notifications marked as read.');
+        }
+        document.querySelectorAll('.notif-filter-tab').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                document.querySelectorAll('.notif-filter-tab').forEach(function (t) { t.classList.remove('is-active'); });
+                this.classList.add('is-active');
+                var cat = this.getAttribute('data-cat');
+                document.querySelectorAll('.notification-item').forEach(function (item) {
+                    item.style.display = (cat === 'all' || item.getAttribute('data-cat') === cat) ? '' : 'none';
+                });
+            });
+        });
+    </script>
 </asp:Content>

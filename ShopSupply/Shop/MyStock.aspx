@@ -56,30 +56,31 @@
                     <span id="stockActiveCount" class="badge-pill status-active" style="font-size:12px; padding:6px 14px;">
                         <%= GetStockCountText() %>
                     </span>
-                    <a href="PostStock.aspx" class="btn-shop btn-shop-primary btn-shop-sm">+ List More Surplus</a>
+                    <a href="PostStock.aspx?mode=need" class="btn-shop btn-shop-outline btn-shop-sm">+ Post Low-Stock Need</a>
+                    <a href="PostStock.aspx?mode=surplus" class="btn-shop btn-shop-primary btn-shop-sm">+ List More Surplus</a>
                 </div>
             </header>
 
-            <!-- Interactive Toolbar (Search, Category Filter, Status Pills) -->
+            <!-- Interactive Toolbar (Search, Category Filter, Post Type Pills) -->
             <div class="shop-toolbar">
                 <input type="text" id="txtStockSearch" class="shop-search-input" placeholder="Search by product name, brand, or SKU..." />
                 
                 <div class="shop-filter-group">
                     <select id="ddlStockCategory" class="shop-select">
                         <option value="">All Categories</option>
+                        <option value="Packaging / Caps">Packaging / Caps</option>
                         <option value="Grocery & Staples">Grocery &amp; Staples</option>
                         <option value="Beverages">Beverages</option>
-                        <option value="Household">Household &amp; Cleaning</option>
+                        <option value="Household & Cleaning">Household &amp; Cleaning</option>
                         <option value="Personal Care">Personal Care</option>
                         <option value="Packaged Foods">Packaged Foods</option>
                         <option value="Dairy & Bakery">Dairy &amp; Bakery</option>
                     </select>
 
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" class="filter-tab-pill is-active" data-status="all">All</button>
-                        <button type="button" class="filter-tab-pill" data-status="active">Active</button>
-                        <button type="button" class="filter-tab-pill" data-status="reserved">Reserved</button>
-                        <button type="button" class="filter-tab-pill" data-status="low">Low Stock</button>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="filter-tab-pill is-active" data-post-type="all">All Listings</button>
+                        <button type="button" class="filter-tab-pill" data-post-type="need">My Need Posts</button>
+                        <button type="button" class="filter-tab-pill" data-post-type="surplus">My Surplus Posts</button>
                     </div>
                 </div>
             </div>
@@ -119,15 +120,23 @@
                                 </ItemTemplate>
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Category" HeaderStyle-Width="16%">
+                            <asp:TemplateField HeaderText="Post Type" HeaderStyle-Width="11%">
+                                <ItemTemplate>
+                                    <span class='badge-pill status-<%# GetPostTypeClass(Eval("Status").ToString(), Eval("ProductCode").ToString()) %>'>
+                                        <span class="badge-dot"></span> <%# GetPostTypeLabel(Eval("Status").ToString(), Eval("ProductCode").ToString()) %>
+                                    </span>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Category" HeaderStyle-Width="14%">
                                 <ItemTemplate>
                                     <span style="font:600 11.5px var(--mono, 'DM Mono', monospace); color:var(--ink);"><%# Eval("Category") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Available Qty" HeaderStyle-Width="14%">
+                            <asp:TemplateField HeaderText="Quantity" HeaderStyle-Width="17%">
                                 <ItemTemplate>
-                                    <strong style="font:700 13px var(--mono, 'DM Mono', monospace);"><%# Eval("Quantity") %> <%# Eval("Unit") %></strong>
+                                    <strong style="font:700 12.5px var(--mono, 'DM Mono', monospace);"><%# GetQuantityDisplay(Eval("Quantity"), Eval("Unit"), Eval("Description"), Eval("Status"), Eval("ProductCode")) %></strong>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
@@ -188,4 +197,54 @@
     </div>
 
     <script src="<%= ResolveUrl("~/Scripts/shop.js") %>"></script>
+    <script>
+        (function () {
+            var searchInput = document.getElementById('txtStockSearch');
+            var categoryFilter = document.getElementById('ddlStockCategory');
+            var typeTabs = document.querySelectorAll('.filter-tab-pill[data-post-type]');
+            var tableRows = document.querySelectorAll('#gvMyStock tbody tr');
+            var countSpan = document.getElementById('stockActiveCount');
+            var activePostType = 'all';
+
+            function filterMyStock() {
+                var query = (searchInput ? searchInput.value.toLowerCase().trim() : '');
+                var category = (categoryFilter ? categoryFilter.value.toLowerCase().trim() : '');
+                var visibleCount = 0;
+
+                tableRows.forEach(function (row) {
+                    if (!row.hasAttribute('data-post-type')) return;
+                    var name = (row.getAttribute('data-name') || '').toLowerCase();
+                    var cat = (row.getAttribute('data-category') || '').toLowerCase();
+                    var pType = (row.getAttribute('data-post-type') || '').toLowerCase();
+
+                    var matchesSearch = !query || name.indexOf(query) !== -1 || cat.indexOf(query) !== -1;
+                    var matchesCat = !category || cat === category;
+                    var matchesType = activePostType === 'all' || pType === activePostType;
+
+                    if (matchesSearch && matchesCat && matchesType) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                if (countSpan) {
+                    countSpan.textContent = visibleCount + ' items displayed';
+                }
+            }
+
+            if (searchInput) searchInput.addEventListener('input', filterMyStock);
+            if (categoryFilter) categoryFilter.addEventListener('change', filterMyStock);
+
+            typeTabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    typeTabs.forEach(function (t) { t.classList.remove('is-active'); });
+                    this.classList.add('is-active');
+                    activePostType = this.getAttribute('data-post-type') || 'all';
+                    filterMyStock();
+                });
+            });
+        })();
+    </script>
 </asp:Content>

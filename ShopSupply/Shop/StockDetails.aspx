@@ -52,10 +52,14 @@
                         <span>Fortune Sunlite Sunflower Oil 1L</span>
                     </nav>
                     <div style="display:flex; align-items:center; gap:12px; margin-bottom:6px;">
-                        <span class="badge-pill status-active"><span class="badge-dot"></span> Active Listing</span>
-                        <span style="font:600 11px var(--mono); color:var(--muted);">SKU-GVP-0421 &bull; Listed on 28 Oct 2026</span>
+                        <% if (IsNeedRequest) { %>
+                            <span class="badge-pill status-pending"><span class="badge-dot"></span> NEEDED</span>
+                        <% } else { %>
+                            <span class="badge-pill status-active"><span class="badge-dot"></span> Active Listing</span>
+                        <% } %>
+                        <span style="font:600 11px var(--mono); color:var(--muted);"><%= ItemCode %> &bull; <%= ItemCategory %></span>
                     </div>
-                    <h1 class="shop-page-title">Fortune Sunlite Sunflower Oil 1L Pouch</h1>
+                    <h1 class="shop-page-title"><%= ItemTitle %></h1>
                 </div>
                 <div class="shop-header-actions">
                     <a href="PostStock.aspx?edit=1" class="btn-shop btn-shop-primary btn-shop-sm">&#9998; Edit Listing</a>
@@ -112,6 +116,76 @@
 
                 <!-- Right Column: Product Breakdown & Trade Terms -->
                 <div class="details-content">
+
+                    <asp:Panel ID="pnlNeedView" runat="server" Visible="false">
+                        <div class="price-showcase-box" style="border-left:4px solid var(--orange);">
+                            <div>
+                                <span style="font:600 11px var(--mono); color:var(--muted); text-transform:uppercase; display:block; margin-bottom:2px;">Low-Stock Need Request</span>
+                                <div style="display:flex; align-items:baseline; gap:10px;">
+                                    <span class="price-selling" style="color:var(--orange-dark);"><%= RemainingQty %> left &bull; Needs <%= NeededQty %> <%= ItemUnit %></span>
+                                </div>
+                            </div>
+                            <span class="badge-pill status-pending"><span class="badge-dot"></span> <%= UrgencyLevel %></span>
+                        </div>
+
+                        <div class="details-specs-grid">
+                            <div class="spec-item">
+                                <div class="spec-item-label">Current Remaining</div>
+                                <div class="spec-item-value" style="color:var(--orange-dark);"><%= RemainingQty %> <%= ItemUnit %></div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-item-label">Quantity Needed</div>
+                                <div class="spec-item-value"><%= NeededQty %> <%= ItemUnit %></div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-item-label">Category</div>
+                                <div class="spec-item-value"><%= ItemCategory %></div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-item-label">Target Price</div>
+                                <div class="spec-item-value"><%= TargetPriceText %></div>
+                            </div>
+                        </div>
+
+                        <div class="shop-card" style="box-shadow:none; margin-bottom:1.5rem;">
+                            <div class="shop-card-header">
+                                <h3 class="shop-card-title">Requesting Shopkeeper Note</h3>
+                            </div>
+                            <div class="shop-card-body">
+                                <p style="font-size:14px; line-height:1.6; color:var(--ink-soft); margin:0;"><%= NeedNotesText %></p>
+                            </div>
+                        </div>
+
+                        <!-- Accept & Supply Action Panel -->
+                        <div class="shop-card" style="box-shadow:none; border:1px solid var(--orange); background:var(--paper);">
+                            <div class="shop-card-header">
+                                <h3 class="shop-card-title">Accept &amp; Supply Request</h3>
+                                <span class="badge-pill status-active" style="font-size:10px;">Direct Fulfillment</span>
+                            </div>
+                            <div class="shop-card-body">
+                                <div class="shop-form-grid-2">
+                                    <div class="shop-form-group">
+                                        <label class="shop-label" for="txtSupplyQty">Quantity You Can Supply</label>
+                                        <asp:TextBox ID="txtSupplyQty" runat="server" ClientIDMode="Static" TextMode="Number" CssClass="shop-input" min="1"></asp:TextBox>
+                                    </div>
+                                    <div class="shop-form-group">
+                                        <label class="shop-label" for="txtSupplyPrice">Your Unit Price (&#8377;) <span class="shop-label-hint">(Optional)</span></label>
+                                        <asp:TextBox ID="txtSupplyPrice" runat="server" ClientIDMode="Static" TextMode="Number" step="0.01" CssClass="shop-input" placeholder="e.g. 2.50"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="shop-form-group">
+                                    <label class="shop-label" for="txtSupplyNote">Pickup / Delivery Note</label>
+                                    <asp:TextBox ID="txtSupplyNote" runat="server" ClientIDMode="Static" TextMode="MultiLine" CssClass="shop-textarea" style="min-height:70px;" placeholder="e.g. We have 40 caps in surplus. Ready for pickup today."></asp:TextBox>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:1rem;">
+                                    <a href="MyStock.aspx" class="btn-shop btn-shop-outline">&larr; Back</a>
+                                    <asp:Button ID="btnAcceptSupply" runat="server" ClientIDMode="Static" CssClass="btn-shop btn-shop-primary" Text="Accept &amp; Supply Request &rarr;" OnClick="btnAcceptSupply_Click" />
+                                </div>
+                            </div>
+                        </div>
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlSurplusView" runat="server">
                     
                     <!-- Pricing Showcase -->
                     <div class="price-showcase-box">
@@ -210,6 +284,7 @@
                         <a href="MyStock.aspx" class="btn-shop btn-shop-outline">&larr; Back to Stock Table</a>
                         <a href="PostStock.aspx" class="btn-shop btn-shop-primary">+ Post Another Surplus Listing</a>
                     </div>
+                    </asp:Panel>
 
                 </div>
 

@@ -250,6 +250,11 @@
 
                 <asp:Button ID="btnLogin" runat="server" Text="SIGN IN &rarr;" CssClass="btn login-submit" OnClick="btnLogin_Click" />
 
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;">
+                    <asp:Button ID="btnDemoShop" runat="server" Text="Demo Shopkeeper" CssClass="login-submit" style="margin-top:0; height:42px; font-size:11.5px; background:var(--orange,#ff5b2b);" OnClick="btnDemoShop_Click" CausesValidation="false" />
+                    <asp:Button ID="btnDemoAdmin" runat="server" Text="Demo Admin" CssClass="login-submit" style="margin-top:0; height:42px; font-size:11.5px; background:#31504a;" OnClick="btnDemoAdmin_Click" CausesValidation="false" />
+                </div>
+
             </div>
 
             <div class="login-divider" aria-hidden="true"></div>

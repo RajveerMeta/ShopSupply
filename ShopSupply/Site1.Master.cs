@@ -18,7 +18,7 @@ namespace ShopSupply.Template
         }
 
         /// <summary>
-        /// Sets the navigation view based on user login state
+        /// Sets the navigation view based on user login state and role
         /// </summary>
         private void SetNavigationView()
         {
@@ -28,15 +28,22 @@ namespace ShopSupply.Template
                 return;
             }
 
-            if (Session["UserId"] != null)
+            string role = Convert.ToString(Session["Role"])?.Trim();
+
+            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
             {
-                // User is logged in - show logged-in navigation
-                mvNavigation.ActiveViewIndex = 1;
+                // Admin user - show admin navigation
+                mvNavigation.SetActiveView(vwAdmin);
+            }
+            else if (Session["UserId"] != null)
+            {
+                // Logged-in shopkeeper - show logged-in navigation
+                mvNavigation.SetActiveView(vwLoggedIn);
             }
             else
             {
                 // User is not logged in - show default navigation
-                mvNavigation.ActiveViewIndex = 0;
+                mvNavigation.SetActiveView(vwLoggedOut);
             }
         }
 
@@ -47,11 +54,12 @@ namespace ShopSupply.Template
         {
             // Clear session
             Session["UserId"] = null;
+            Session["Role"] = null;
             Session.Clear();
             Session.Abandon();
 
             // Redirect to home page
-            Response.Redirect("~/Default.aspx");
+            Response.Redirect("~/Home.aspx");
         }
     }
 }

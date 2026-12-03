@@ -8,36 +8,36 @@
             <div class="hero-grid">
                 <div class="hero-copy">
                     <p class="eyebrow">
-                        <span class="eyebrow-line"></span>SMARTER SUPPLY. BETTER CHOICES.
+                        <span class="eyebrow-line"></span>LOCAL SHOP-TO-SHOP SUPPLY
                     </p>
-                    <h1 id="hero-title">Built for Better<br />
-                        <em>Supply Decisions.</em></h1>
+                    <h1 id="hero-title">Keep Every<br />
+                        <em>Shelf Stocked.</em></h1>
                     <p class="hero-intro">
-                        Discover quality products and reliable suppliers through a simple, professional supply platform trusted by businesses worldwide.
+                        Running low with only 5 caps left? Post a Need Request for 15, and let a nearby shopkeeper with surplus stock accept and fulfill it in minutes.
                     </p>
                     <div class="hero-actions">
-                        <a class="button button-primary" href="Pages/BrowseStock.aspx">Explore Products <span aria-hidden="true">→</span></a>
-                        <a class="text-link" href="#explore">Discover ShopSupply <span aria-hidden="true">→</span></a>
+                        <a class="button button-primary" href="<%= ResolveUrl("~/Shop/PostStock.aspx?mode=need") %>">Post Need Request <span aria-hidden="true">&#8594;</span></a>
+                        <a class="text-link" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx") %>">Browse Need &amp; Surplus <span aria-hidden="true">&#8594;</span></a>
                     </div>
                     <div class="hero-note">
-                        <span class="check-mark" aria-hidden="true">✓</span> Built for businesses that value quality and reliability.
+                        <span class="check-mark" aria-hidden="true">&#10003;</span> Built for local shopkeepers who can&rsquo;t wait on wholesale delays.
                     </div>
                 </div>
 
-                <div class="hero-visual" aria-label="Professional supply platform visualization">
+                <div class="hero-visual" aria-label="Live shop-to-shop stock match example">
                     <div class="visual-label label-top">
-                        FEATURED PRODUCTS <span>+</span>
+                        LIVE NEED MATCH <span>+</span>
                     </div>
                     <div class="visual-card visual-card-main">
                         <div class="card-topline">
-                            <span class="status-pill"><i></i>Active Listings</span><span class="mono">2,480 Products</span>
+                            <span class="status-pill"><i></i>Need Matched</span><span class="mono">15 Caps &bull; Packaging</span>
                         </div>
                         <div class="route route-one">
-                            <div class="shop-avatar avatar-orange">E</div>
+                            <div class="shop-avatar avatar-orange">A</div>
                             <div class="route-copy">
-                                <strong>Electronics & Tech</strong><span>Premium sourcing available</span>
+                                <strong>Shop A &mdash; 5 caps left</strong><span>Needs 15 Caps &bull; Urgent restock</span>
                             </div>
-                            <span class="route-arrow">→</span>
+                            <span class="route-arrow">&#8594;</span>
                         </div>
                         <div class="route-line">
                             <span></span><span></span><span></span>
@@ -45,17 +45,17 @@
                         <div class="route route-two">
                             <div class="shop-avatar avatar-cream">B</div>
                             <div class="route-copy">
-                                <strong>Business Solutions</strong><span>Trusted suppliers ready</span>
+                                <strong>Shop B &mdash; Surplus 40 Caps</strong><span>Accepted &amp; Fulfilling &#10003;</span>
                             </div>
-                            <span class="route-check">✓</span>
+                            <span class="route-check">&#10003;</span>
                         </div>
                         <div class="match-footer">
-                            <span>500+ Verified Suppliers</span><span class="match-time">Ready to connect</span>
+                            <span>1.2 km apart &bull; Direct transfer</span><span class="match-time">Accepted in 12 mins</span>
                         </div>
                     </div>
                     <div class="visual-card visual-card-float">
-                        <span class="float-icon">★</span><span><strong>Quality products,<br />
-                            trusted sources.</strong></span>
+                        <span class="float-icon">&#9733;</span><span><strong>5 left &rarr; 15 matched,<br />
+                            zero empty shelves.</strong></span>
                     </div>
                     <div class="visual-orbit orbit-one"></div>
                     <div class="visual-orbit orbit-two"></div>
@@ -64,7 +64,7 @@
                 </div>
             </div>
             <div class="hero-bottomline">
-                <span>Quality Assured</span><span class="bottom-line"></span><span>Professional Service</span><span class="bottom-line"></span><span>Reliable Supply</span>
+                <span>Post Urgent Needs</span><span class="bottom-line"></span><span>Move Surplus Stock</span><span class="bottom-line"></span><span>Same-Day Fulfillment</span>
             </div>
         </section>
 
@@ -72,46 +72,46 @@
         <section class="network-strip" id="benefits">
             <div class="network-inner">
                 <p>
-                    One Platform.<br />
-                    <strong>Many ways to source better.</strong>
+                    One Local Network.<br />
+                    <strong>Zero wasted stock, zero missed sales.</strong>
                 </p>
                 <div class="network-stats">
-                    <div><strong>2,480+</strong><span>Products Available</span></div>
-                    <div><strong>500+</strong><span>Verified Suppliers</span></div>
-                    <div><strong>98%</strong><span>Customer Satisfaction</span></div>
+                    <div><strong>2,480+</strong><span>Active Listings</span></div>
+                    <div><strong>500+</strong><span>Local Shops</span></div>
+                    <div><strong>98%</strong><span>Needs Fulfilled</span></div>
                 </div>
             </div>
         </section>
 
-        <!-- EXPLORE SHOPSUPPLY -->
+        <!-- HOW IT WORKS -->
         <section class="how-section" id="explore">
             <div class="section-heading">
                 <p class="eyebrow">
-                    <span class="eyebrow-line"></span>Explore ShopSupply
+                    <span class="eyebrow-line"></span>How It Works
                 </p>
-                <h2>Quality Products,<br />
-                    <em>Reliable Sources.</em></h2>
+                <h2>From Low Shelf<br />
+                    <em>to Fulfilled.</em></h2>
             </div>
             <div class="steps">
                 <article>
                     <span class="step-number">01</span>
-                    <h3>Browse Categories</h3>
+                    <h3>01 Connect</h3>
                     <p>
-                        Explore products across electronics, business supplies, industrial equipment, and more. Filter by category, price, and supplier rating.
+                        Join verified nearby shopkeepers on ShopSupply. See real-time urgent Need Requests and available surplus inventory in your local area.
                     </p>
                 </article>
                 <article>
                     <span class="step-number">02</span>
-                    <h3>Compare Suppliers</h3>
+                    <h3>02 Post Need or Surplus</h3>
                     <p>
-                        View detailed supplier profiles, ratings, and certifications. Make informed decisions based on verified reviews and performance metrics.
+                        Down to 5 caps? Post a Need Request for 15 caps in seconds. Holding extra cartons or packaging? List your surplus for neighboring shops.
                     </p>
                 </article>
                 <article>
                     <span class="step-number">03</span>
-                    <h3>Source with Confidence</h3>
+                    <h3>03 Accept &amp; Fulfill</h3>
                     <p>
-                        Connect directly with trusted suppliers, request quotes, and streamline your procurement process on one professional platform.
+                        A shopkeeper with surplus accepts your Need Request directly, coordinates quick pickup or drop-off, and keeps both businesses moving.
                     </p>
                 </article>
             </div>
@@ -122,117 +122,117 @@
             <div class="marketplace-heading">
                 <div>
                     <p class="eyebrow">
-                        <span class="eyebrow-line"></span>Featured Products
+                        <span class="eyebrow-line"></span>Live Exchange
                     </p>
-                    <h2 id="marketplace-title">Premium Quality<br />
-                        <em>Product Selection.</em>
+                    <h2 id="marketplace-title">Needs &amp; Surplus<br />
+                        <em>Across Local Shops.</em>
                     </h2>
                 </div>
-                <a class="text-link" href="Pages/BrowseStock.aspx">View All Products <span aria-hidden="true">→</span></a>
+                <a class="text-link" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx") %>">Browse All Stock <span aria-hidden="true">&#8594;</span></a>
             </div>
             <div class="marketplace-toolbar" aria-label="Product categories">
-                <button class="filter-chip is-active" type="button">All Products</button>
-                <button class="filter-chip" type="button">Electronics</button>
-                <button class="filter-chip" type="button">Office & Business</button>
-                <button class="filter-chip" type="button">Industrial</button>
-                <span class="toolbar-location">Sourced from <strong>verified suppliers</strong>
-                    <span aria-hidden="true">↓</span></span>
+                <a class="filter-chip is-active" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx") %>">All</a>
+                <a class="filter-chip" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>">Urgent Needs</a>
+                <a class="filter-chip" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=surplus") %>">Surplus Available</a>
+                <a class="filter-chip" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?category=packaging") %>">Packaging / Caps</a>
+                <span class="toolbar-location">Matched across <strong>nearby shops</strong>
+                    <span aria-hidden="true">&#8595;</span></span>
             </div>
             <div class="stock-grid">
                 <article class="stock-card stock-card-featured">
                     <div class="stock-card-top">
-                        <span class="stock-category">Electronics</span><span class="stock-distance">Premium</span>
+                        <span class="stock-category">Urgent Need &bull; Packaging</span><span class="stock-distance">5 left</span>
                     </div>
                     <div class="stock-illustration illustration-milk" aria-hidden="true">
-                        <span>TECH<br />
-                            SOLUTIONS</span><i></i>
+                        <span>BOTTLE<br />
+                            CAPS</span><i></i>
                     </div>
                     <div class="stock-info">
                         <div>
-                            <h3>Industrial Sensors</h3>
-                            <p>Featured Supplier</p>
+                            <h3>28mm Bottle Caps</h3>
+                            <p>Shop A &bull; Indiranagar</p>
                         </div>
-                        <strong>$249/Unit</strong>
+                        <strong>Needs 15 Caps</strong>
                     </div>
                     <div class="stock-footer">
-                        <span>In Stock</span><a href="Pages/BrowseStock.aspx" aria-label="View industrial sensors">View <span aria-hidden="true">→</span></a>
+                        <span>NEEDED</span><a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>" aria-label="Accept and supply bottle caps">Accept &amp; Supply <span aria-hidden="true">&#8594;</span></a>
                     </div>
                 </article>
                 <article class="stock-card">
                     <div class="stock-card-top">
-                        <span class="stock-category">Office & Business</span><span class="stock-distance">Popular</span>
+                        <span class="stock-category">Surplus &bull; Packaging</span><span class="stock-distance">Ready now</span>
                     </div>
                     <div class="stock-illustration illustration-pasta" aria-hidden="true">
-                        <span>OFFICE<br />
-                            SUPPLIES</span><i></i>
+                        <span>SURPLUS<br />
+                            CAPS</span><i></i>
                     </div>
                     <div class="stock-info">
                         <div>
-                            <h3>Bulk Stationery Kit</h3>
-                            <p>Professional Grade</p>
+                            <h3>28mm Bottle Caps</h3>
+                            <p>Shop B &bull; Koramangala</p>
                         </div>
-                        <strong>$89/Box</strong>
+                        <strong>40 Caps</strong>
                     </div>
                     <div class="stock-footer">
-                        <span>Available</span><a href="Pages/BrowseStock.aspx" aria-label="View stationery kit">View <span aria-hidden="true">→</span></a>
+                        <span>SURPLUS</span><a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=surplus") %>" aria-label="Request surplus bottle caps">Request Stock <span aria-hidden="true">&#8594;</span></a>
                     </div>
                 </article>
                 <article class="stock-card">
                     <div class="stock-card-top">
-                        <span class="stock-category">Industrial</span><span class="stock-distance">Certified</span>
+                        <span class="stock-category">Surplus &bull; Beverages</span><span class="stock-distance">Ready now</span>
                     </div>
                     <div class="stock-illustration illustration-soap" aria-hidden="true">
-                        <span>SAFETY<br />
-                            EQUIPMENT</span><i></i>
+                        <span>DRINKING<br />
+                            WATER</span><i></i>
                     </div>
                     <div class="stock-info">
                         <div>
-                            <h3>Protective Gear Set</h3>
-                            <p>ISO Certified</p>
+                            <h3>Packaged Water Cases</h3>
+                            <p>FreshMart &bull; HSR Layout</p>
                         </div>
-                        <strong>$156/Set</strong>
+                        <strong>80 Cases</strong>
                     </div>
                     <div class="stock-footer">
-                        <span>In Stock</span><a href="Pages/BrowseStock.aspx" aria-label="View safety equipment">View <span aria-hidden="true">→</span></a>
+                        <span>SURPLUS</span><a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=surplus") %>" aria-label="Request packaged water cases">Request Stock <span aria-hidden="true">&#8594;</span></a>
                     </div>
                 </article>
             </div>
         </section>
 
-        <!-- WHY SHOPSUPPLY -->
+        <!-- TWO-SIDED FLOW -->
         <section class="shop-sides" id="for-shops" aria-labelledby="shop-sides-title">
             <div class="shop-sides-heading">
                 <p class="eyebrow">
-                    <span class="eyebrow-line"></span>Why ShopSupply
+                    <span class="eyebrow-line"></span>Two-Sided Exchange
                 </p>
-                <h2 id="shop-sides-title">Your Complete<br />
-                    <em>Sourcing Solution.</em>
+                <h2 id="shop-sides-title">Built for Both Sides<br />
+                    <em>of the Counter.</em>
                 </h2>
             </div>
             <div class="shop-sides-grid">
                 <article class="side-panel side-panel-need">
-                    <span class="panel-number">01 / FIND PRODUCTS</span>
+                    <span class="panel-number">01 / RUNNING LOW?</span>
                     <div class="panel-icon panel-icon-search" aria-hidden="true">
-                        🔍
+                        &#8981;
                     </div>
-                    <h3>Discover Quality<br />
-                        <em>Products.</em></h3>
+                    <h3>Running low<br />
+                        <em>on stock?</em></h3>
                     <p>
-                        Browse through 2,480+ verified products from trusted suppliers. Advanced filtering and comparison tools help you find exactly what you need.
+                        Down to your last 5 caps or out of a fast-moving item? Post a Need Request with the exact quantity you need and get matched with a nearby shop.
                     </p>
-                    <a class="panel-link" href="Pages/BrowseStock.aspx">Start Browsing <span aria-hidden="true">→</span></a>
+                    <a class="panel-link" href="<%= ResolveUrl("~/Shop/PostStock.aspx?mode=need") %>">Post Need Request <span aria-hidden="true">&#8594;</span></a>
                 </article>
                 <article class="side-panel side-panel-share">
-                    <span class="panel-number">02 / CONNECT & SOURCE</span>
+                    <span class="panel-number">02 / HAVE SURPLUS?</span>
                     <div class="panel-icon panel-icon-share" aria-hidden="true">
-                        ↔
+                        &#8594;
                     </div>
-                    <h3>Connect Directly<br />
-                        <em>with Suppliers.</em></h3>
+                    <h3>Have surplus<br />
+                        <em>stock?</em></h3>
                     <p>
-                        Reach out to verified suppliers, request quotes, negotiate terms, and streamline your procurement. Professional communication tools built in.
+                        Holding extra caps, cartons, or seasonal goods? Browse open Need Requests from local shopkeepers, accept an order, and fulfill it directly.
                     </p>
-                    <a class="panel-link" href="Pages/BrowseStock.aspx">Explore Suppliers <span aria-hidden="true">→</span></a>
+                    <a class="panel-link" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>">Accept &amp; Fulfill Needs <span aria-hidden="true">&#8594;</span></a>
                 </article>
             </div>
         </section>

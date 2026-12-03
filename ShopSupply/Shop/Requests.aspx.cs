@@ -21,6 +21,8 @@ namespace ShopSupply.Shop
             public string RequesterRating { get; set; }
             public string OfferedAmount { get; set; }
             public string UnitRate { get; set; }
+            public string RequestType { get; set; }
+            public string RequestTypeClass { get; set; }
             public string StatusClass { get; set; }
             public string StatusText { get; set; }
             public string BuyerMessage { get; set; }
@@ -42,6 +44,8 @@ namespace ShopSupply.Shop
             public string SellerRating { get; set; }
             public string TotalBill { get; set; }
             public string UnitRate { get; set; }
+            public string OrderType { get; set; }
+            public string OrderTypeClass { get; set; }
             public string StatusClass { get; set; }
             public string StatusText { get; set; }
             public string SellerNote { get; set; }
@@ -63,14 +67,52 @@ namespace ShopSupply.Shop
         {
             if (!IsPostBack)
             {
+                string mode = (Request.QueryString["mode"] ?? "").Trim().ToLower();
+                if (mode == "fulfill")
+                {
+                    pnlFulfillConfirm.Visible = true;
+                    string item = (Request.QueryString["item"] ?? "caps").Trim().ToLower();
+                    if (item == "bottles")
+                    {
+                        litFulfillTitle.Text = "Accept &amp; Supply: 500ml PET Bottles (12 left &bull; Needs 50 Units)";
+                        litFulfillMeta.Text = "Requested by FreshJuice Corner (HSR Layout &bull; 3.4 km) &bull; Confirm to lock this fulfillment.";
+                    }
+                    else if (item == "coffee")
+                    {
+                        litFulfillTitle.Text = "Accept &amp; Supply: Roasted Coffee Beans (2 kg left &bull; Needs 15 kg)";
+                        litFulfillMeta.Text = "Requested by Daily Brew Shop (Indiranagar &bull; 0.9 km) &bull; Confirm to lock this fulfillment.";
+                    }
+                }
+
                 BindRequests();
             }
         }
 
-        private void BindRequests()
+        private List<IncomingRequestItem> GetInitialIncoming()
         {
-            var incoming = new List<IncomingRequestItem>
+            return new List<IncomingRequestItem>
             {
+                new IncomingRequestItem
+                {
+                    RequestId = "REQ-1045",
+                    DateReceived = "Just now • Indiranagar (1.2 km)",
+                    ProductCode = "CAPS",
+                    ProductName = "28mm Bottle Caps (5 left • Needs 15 Caps)",
+                    SKU = "NEED-104",
+                    RequestedQty = "15 caps",
+                    RequesterName = "Shop A",
+                    RequesterLocation = "Indiranagar (1.2 km)",
+                    RequesterRating = "4.9",
+                    OfferedAmount = "₹37.50",
+                    UnitRate = "₹2.50 / cap",
+                    RequestType = "Need Fulfillment",
+                    RequestTypeClass = "pending",
+                    StatusClass = "pending",
+                    StatusText = "Pending Acceptance",
+                    BuyerMessage = "Only 5 caps remaining on shelf. Need 15 caps urgently today.",
+                    PickupTime = "Today, 4:00 PM",
+                    ActionType = "review"
+                },
                 new IncomingRequestItem
                 {
                     RequestId = "REQ-1042",
@@ -84,6 +126,8 @@ namespace ShopSupply.Shop
                     RequesterRating = "4.8",
                     OfferedAmount = "₹3,450",
                     UnitRate = "₹115 / pkt",
+                    RequestType = "Surplus Order",
+                    RequestTypeClass = "active",
                     StatusClass = "pending",
                     StatusText = "Pending Review",
                     BuyerMessage = "Need 30 packets for corporate hampers. Pickup tomorrow at 11 AM with tempo.",
@@ -103,8 +147,10 @@ namespace ShopSupply.Shop
                     RequesterRating = "4.9",
                     OfferedAmount = "₹6,900",
                     UnitRate = "₹460 / bag",
+                    RequestType = "Surplus Order",
+                    RequestTypeClass = "active",
                     StatusClass = "active",
-                    StatusText = "Accepted • Gate Pass Ready",
+                    StatusText = "Accepted",
                     BuyerMessage = "15 bags segregated at rear loading bay. Ready for pickup tempo.",
                     PickupTime = "Tomorrow, 3:00 PM",
                     ActionType = "accepted"
@@ -122,19 +168,52 @@ namespace ShopSupply.Shop
                     RequesterRating = "4.6",
                     OfferedAmount = "₹3,500",
                     UnitRate = "₹350 / pack",
+                    RequestType = "Surplus Order",
+                    RequestTypeClass = "active",
                     StatusClass = "rejected",
-                    StatusText = "Declined (Floor Price)",
+                    StatusText = "Declined",
                     BuyerMessage = "Proposal was declined due to price below minimum clearance threshold.",
                     PickupTime = "N/A",
                     ActionType = "declined"
                 }
             };
+        }
+
+        private void BindRequests()
+        {
+            var incoming = ViewState["IncomingRequests"] as List<IncomingRequestItem>;
+            if (incoming == null)
+            {
+                incoming = GetInitialIncoming();
+                ViewState["IncomingRequests"] = incoming;
+            }
 
             gvIncomingRequests.DataSource = incoming;
             gvIncomingRequests.DataBind();
 
             var outgoing = new List<OutgoingOrderItem>
             {
+                new OutgoingOrderItem
+                {
+                    OrderId = "NEED-201",
+                    DateSent = "Today, 1:10 PM • Indiranagar",
+                    ProductCode = "CAPS",
+                    ProductName = "28mm Bottle Caps (5 left • Need 15)",
+                    SKU = "NEED-201",
+                    OrderedQty = "15 caps",
+                    SellerName = "Shop B Packaging",
+                    SellerLocation = "Koramangala, Bengaluru",
+                    SellerRating = "4.9",
+                    TotalBill = "₹37.50",
+                    UnitRate = "₹2.50 / cap",
+                    OrderType = "Need Fulfillment",
+                    OrderTypeClass = "pending",
+                    StatusClass = "active",
+                    StatusText = "Accepted by Supplier",
+                    SellerNote = "Surplus 40 caps available. 15 caps packed for pickup.",
+                    PickupStatus = "Ready Today",
+                    ActionType = "confirmed"
+                },
                 new OutgoingOrderItem
                 {
                     OrderId = "OUT-508",
@@ -148,6 +227,8 @@ namespace ShopSupply.Shop
                     SellerRating = "4.9",
                     TotalBill = "₹2,200",
                     UnitRate = "₹22 / pkt",
+                    OrderType = "Surplus Order",
+                    OrderTypeClass = "active",
                     StatusClass = "active",
                     StatusText = "Confirmed by Seller",
                     SellerNote = "Goods bundled in 4 cartons. Keep OTP #7712 ready for pickup.",
@@ -167,6 +248,8 @@ namespace ShopSupply.Shop
                     SellerRating = "4.7",
                     TotalBill = "₹11,800",
                     UnitRate = "₹590 / tin",
+                    OrderType = "Surplus Order",
+                    OrderTypeClass = "active",
                     StatusClass = "pending",
                     StatusText = "Awaiting Seller Approval",
                     SellerNote = "Order proposal awaiting warehouse stock confirmation.",
@@ -177,6 +260,64 @@ namespace ShopSupply.Shop
 
             gvOutgoingRequests.DataSource = outgoing;
             gvOutgoingRequests.DataBind();
+        }
+
+        protected void btnConfirmFulfill_Click(object sender, EventArgs e)
+        {
+            var incoming = ViewState["IncomingRequests"] as List<IncomingRequestItem> ?? GetInitialIncoming();
+            var match = incoming.Find(r => r.RequestId == "REQ-1045");
+            if (match != null)
+            {
+                match.StatusClass = "active";
+                match.StatusText = "Accepted";
+                match.ActionType = "accepted";
+            }
+            ViewState["IncomingRequests"] = incoming;
+            pnlFulfillConfirm.Visible = false;
+            lblActionStatus.Text = "Need Fulfillment accepted! Request #REQ-1045 is now marked Accepted and ready for dispatch.";
+            lblActionStatus.Visible = true;
+            BindRequests();
+        }
+
+        protected void gvIncomingRequests_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            string reqId = e.CommandArgument != null ? e.CommandArgument.ToString() : "";
+            var incoming = ViewState["IncomingRequests"] as List<IncomingRequestItem> ?? GetInitialIncoming();
+            var item = incoming.Find(r => r.RequestId == reqId);
+            if (item != null)
+            {
+                if (e.CommandName == "AcceptReq")
+                {
+                    item.StatusClass = "active";
+                    item.StatusText = "Accepted";
+                    item.ActionType = "accepted";
+                    lblActionStatus.Text = "Request " + reqId + " accepted.";
+                }
+                else if (e.CommandName == "DeclineReq")
+                {
+                    item.StatusClass = "rejected";
+                    item.StatusText = "Declined";
+                    item.ActionType = "declined";
+                    lblActionStatus.Text = "Request " + reqId + " declined.";
+                }
+                else if (e.CommandName == "DispatchReq")
+                {
+                    item.StatusClass = "reserved";
+                    item.StatusText = "Dispatched";
+                    item.ActionType = "dispatched";
+                    lblActionStatus.Text = "Request " + reqId + " marked as Dispatched.";
+                }
+                else if (e.CommandName == "CompleteReq")
+                {
+                    item.StatusClass = "active";
+                    item.StatusText = "Completed";
+                    item.ActionType = "completed";
+                    lblActionStatus.Text = "Request " + reqId + " marked as Completed.";
+                }
+                lblActionStatus.Visible = true;
+            }
+            ViewState["IncomingRequests"] = incoming;
+            BindRequests();
         }
 
         protected void Page_PreRender(object sender, EventArgs e)

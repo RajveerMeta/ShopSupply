@@ -21,7 +21,7 @@
                     </div>
                 </div>
                 <div class="shop-topbar-actions">
-                    <a href="BrowseStock.aspx" class="btn-shop btn-shop-outline btn-shop-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.2);">Browse More Surplus &rarr;</a>
+                    <a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx") %>" class="btn-shop btn-shop-outline btn-shop-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.2);">Browse More Needs &amp; Surplus &rarr;</a>
                 </div>
             </div>
             
@@ -56,11 +56,37 @@
                 <div class="shop-header-actions">
                     <!-- Dual Section Tabs -->
                     <div style="display:flex; background:var(--cream); padding:4px; border-radius:var(--radius-sm); border:1px solid var(--line);">
-                        <button type="button" id="tabIncoming" class="filter-tab-pill is-active" style="border:none;">Incoming Requests (3)</button>
-                        <button type="button" id="tabOutgoing" class="filter-tab-pill" style="border:none;">Outgoing Orders (2)</button>
+                        <button type="button" id="tabIncoming" class="filter-tab-pill is-active" style="border:none;">Incoming Requests (4)</button>
+                        <button type="button" id="tabOutgoing" class="filter-tab-pill" style="border:none;">Outgoing Orders (3)</button>
                     </div>
                 </div>
             </header>
+
+            <!-- Need Fulfillment Confirmation Banner (?mode=fulfill) -->
+            <asp:Panel ID="pnlFulfillConfirm" runat="server" Visible="false" style="margin-bottom:1.5rem;">
+                <div class="shop-card" style="border:1px solid var(--orange); background:var(--paper);">
+                    <div class="shop-card-body" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                                <span class="badge-pill status-pending"><span class="badge-dot"></span> NEED FULFILLMENT</span>
+                                <span style="font:600 11px var(--mono); color:var(--muted);">Nearby Shopkeeper Request</span>
+                            </div>
+                            <h3 style="font:700 16px var(--display); color:var(--ink); margin:0 0 4px;">
+                                <asp:Literal ID="litFulfillTitle" runat="server" Text="Accept &amp; Supply: 28mm Bottle Caps (5 left &bull; Needs 15 Caps)"></asp:Literal>
+                            </h3>
+                            <p style="font-size:13px; color:var(--muted); margin:0;">
+                                <asp:Literal ID="litFulfillMeta" runat="server" Text="Requested by Shop A (Indiranagar &bull; 1.2 km) &bull; Confirm to lock this fulfillment and notify the requesting shopkeeper."></asp:Literal>
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <a href="Requests.aspx" class="btn-shop btn-shop-outline btn-shop-sm">Cancel</a>
+                            <asp:Button ID="btnConfirmFulfill" runat="server" CssClass="btn-shop btn-shop-primary btn-shop-sm" Text="Confirm Accept &amp; Supply &rarr;" OnClick="btnConfirmFulfill_Click" />
+                        </div>
+                    </div>
+                </div>
+            </asp:Panel>
+
+            <asp:Label ID="lblActionStatus" runat="server" Visible="false" style="display:block; margin-bottom:1.25rem; padding:10px 14px; border-radius:8px; background:var(--status-active-bg); color:var(--status-active-text); border:1px solid var(--status-active-border); font:600 13px var(--sans);"></asp:Label>
 
             <!-- SECTION 1: INCOMING REQUESTS -->
             <div id="sectionIncoming">
@@ -79,7 +105,8 @@
                             AutoGenerateColumns="False"
                             CssClass="shop-gridview shop-table"
                             GridLines="None"
-                            ShowHeaderWhenEmpty="True">
+                            ShowHeaderWhenEmpty="True"
+                            OnRowCommand="gvIncomingRequests_RowCommand">
                             <HeaderStyle CssClass="gridview-header" />
                             <RowStyle CssClass="gridview-row" />
                             <AlternatingRowStyle CssClass="gridview-row-alt" />
@@ -126,7 +153,15 @@
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="Status" HeaderStyle-Width="18%">
+                                <asp:TemplateField HeaderText="Type" HeaderStyle-Width="13%">
+                                    <ItemTemplate>
+                                        <span class='badge-pill status-<%# Eval("RequestTypeClass") %>' style="font-size:10px;">
+                                            <span class="badge-dot"></span> <%# Eval("RequestType") %>
+                                        </span>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+
+                                <asp:TemplateField HeaderText="Status" HeaderStyle-Width="14%">
                                     <ItemTemplate>
                                         <span class='badge-pill status-<%# Eval("StatusClass") %>'>
                                             <span class="badge-dot"></span> <%# Eval("StatusText") %>
@@ -136,7 +171,11 @@
 
                                 <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                     <ItemTemplate>
-                                        <div style="display:flex; gap:6px; justify-content:flex-end;">
+                                        <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
+                                            <asp:LinkButton ID="lbAccept" runat="server" CommandName="AcceptReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "review" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Accept</asp:LinkButton>
+                                            <asp:LinkButton ID="lbDecline" runat="server" CommandName="DeclineReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "review" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Decline</asp:LinkButton>
+                                            <asp:LinkButton ID="lbDispatch" runat="server" CommandName="DispatchReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "accepted" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Mark Dispatched</asp:LinkButton>
+                                            <asp:LinkButton ID="lbComplete" runat="server" CommandName="CompleteReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "dispatched" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Mark Completed</asp:LinkButton>
                                             <a href='<%# "RequestDetails.aspx?id=" + Eval("RequestId") %>' class="btn-shop btn-shop-outline btn-shop-sm">Review &rarr;</a>
                                         </div>
                                     </ItemTemplate>
@@ -212,7 +251,15 @@
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="Status" HeaderStyle-Width="18%">
+                                <asp:TemplateField HeaderText="Type" HeaderStyle-Width="13%">
+                                    <ItemTemplate>
+                                        <span class='badge-pill status-<%# Eval("OrderTypeClass") %>' style="font-size:10px;">
+                                            <span class="badge-dot"></span> <%# Eval("OrderType") %>
+                                        </span>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+
+                                <asp:TemplateField HeaderText="Status" HeaderStyle-Width="15%">
                                     <ItemTemplate>
                                         <span class='badge-pill status-<%# Eval("StatusClass") %>'>
                                             <span class="badge-dot"></span> <%# Eval("StatusText") %>
@@ -223,7 +270,7 @@
                                 <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                     <ItemTemplate>
                                         <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                            <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="ShopSupply.showToast('Checking order status...');">Track &rarr;</button>
+                                            <a href='<%# "RequestDetails.aspx?id=" + Eval("OrderId") %>' class="btn-shop btn-shop-outline btn-shop-sm">Track &rarr;</a>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>

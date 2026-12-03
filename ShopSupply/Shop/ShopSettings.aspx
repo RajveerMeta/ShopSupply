@@ -66,10 +66,63 @@
                 
                 <!-- Main Settings Form Column -->
                 <div class="shop-form-column">
-                    
-                    <!-- Section 1: Trading & Marketplace Visibility -->
+
+                    <!-- Section 0: Low-Stock & Matching Preferences -->
                     <div class="shop-form-card">
-                        <h2 class="shop-form-section-title">1. Marketplace Trading &amp; Visibility</h2>
+                        <h2 class="shop-form-section-title">1. Low-Stock &amp; Matching Preferences</h2>
+                        <p class="shop-form-section-desc">Configure automatic low-stock alert thresholds, local matching radius, and Need/Surplus notification triggers.</p>
+
+                        <div class="shop-form-grid-2">
+                            <div class="shop-form-group">
+                                <label class="shop-label" for="txtLowStockThreshold">Default Low-Stock Alert Threshold</label>
+                                <input type="number" id="txtLowStockThreshold" class="shop-input" value="5" min="1" />
+                            </div>
+
+                            <div class="shop-form-group">
+                                <label class="shop-label" for="ddlMatchingRadius">Nearby Matching Radius</label>
+                                <select id="ddlMatchingRadius" class="shop-select" style="width:100%;">
+                                    <option value="2">Within 2 km</option>
+                                    <option value="5" selected>Within 5 km</option>
+                                    <option value="10">Within 10 km</option>
+                                    <option value="25">Within 25 km</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:12px; margin-top:0.5rem;">
+                            <label style="display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid var(--line-subtle); cursor:pointer;">
+                                <div>
+                                    <strong style="font-size:13.5px; color:var(--ink); display:block;">Urgent Nearby Needs</strong>
+                                    <span style="font-size:12px; color:var(--muted);">Alert me when a shopkeeper within my matching radius posts a low-stock Need Request.</span>
+                                </div>
+                                <input type="checkbox" checked style="width:18px; height:18px; accent-color:var(--orange);" />
+                            </label>
+
+                            <label style="display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid var(--line-subtle); cursor:pointer;">
+                                <div>
+                                    <strong style="font-size:13.5px; color:var(--ink); display:block;">Request Accepted Alerts</strong>
+                                    <span style="font-size:12px; color:var(--muted);">Instant notification when a nearby supplier accepts my Need Request.</span>
+                                </div>
+                                <input type="checkbox" checked style="width:18px; height:18px; accent-color:var(--orange);" />
+                            </label>
+
+                            <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+                                <div>
+                                    <strong style="font-size:13.5px; color:var(--ink); display:block;">Handover Reminders</strong>
+                                    <span style="font-size:12px; color:var(--muted);">Remind me 30 minutes before scheduled pickup or dispatch.</span>
+                                </div>
+                                <input type="checkbox" checked style="width:18px; height:18px; accent-color:var(--orange);" />
+                            </label>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; margin-top:1.25rem;">
+                            <button type="button" class="btn-shop btn-shop-primary btn-shop-sm" onclick="ShopSupply.showToast('Low-stock & matching preferences saved!');">Save Preferences</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Section 2: Trading & Marketplace Visibility -->
+                    <div class="shop-form-card">
+                        <h2 class="shop-form-section-title">2. Marketplace Trading &amp; Visibility</h2>
                         <p class="shop-form-section-desc">Control whether your surplus stock appears to other local retailers and set your operational radius.</p>
 
                         <div style="background:var(--cream); padding:1rem 1.25rem; border-radius:var(--radius-sm); display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
@@ -108,9 +161,9 @@
                         </div>
                     </div>
 
-                    <!-- Section 2: Notifications Preferences -->
+                    <!-- Section 3: Notifications Preferences -->
                     <div class="shop-form-card">
-                        <h2 class="shop-form-section-title">2. Notification &amp; Alert Preferences</h2>
+                        <h2 class="shop-form-section-title">3. Notification &amp; Alert Channels</h2>
                         <p class="shop-form-section-desc">Choose how you wish to receive updates about new proposals, buyer pickups, and stock alerts.</p>
 
                         <div style="display:flex; flex-direction:column; gap:14px;">
@@ -148,9 +201,9 @@
                         </div>
                     </div>
 
-                    <!-- Section 3: Change Password -->
+                    <!-- Section 4: Change Password -->
                     <div class="shop-form-card">
-                        <h2 class="shop-form-section-title">3. Account Security &amp; Password</h2>
+                        <h2 class="shop-form-section-title">4. Account Security &amp; Password</h2>
                         <p class="shop-form-section-desc">Keep your shop credentials secure to protect your business trade records.</p>
 
                         <div class="shop-form-group">

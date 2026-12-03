@@ -27,15 +27,28 @@ namespace ShopSupply.Shop
 
             if (!IsPostBack)
             {
+                string mode = (Request.QueryString["mode"] ?? "").Trim().ToLower();
+                if (mode == "need")
+                {
+                    hfPostMode.Value = "need";
+                    litPageTitle.Text = "Request Urgent Supply";
+                    litPageSubtitle.Text = "Running low on stock? Post a Need Request so nearby shopkeepers with surplus can accept and fulfill it.";
+                    btnSubmit.Text = "Publish Need Request \u2192";
+                }
+                else
+                {
+                    hfPostMode.Value = "surplus";
+                }
+
                 if (Request.QueryString["edit"] != null)
                 {
                     int editId;
                     if (int.TryParse(Request.QueryString["edit"], out editId) && editId > 0)
                     {
                         ViewState["id"] = editId;
-                        litPageTitle.Text = "Edit Surplus Stock Listing";
-                        litPageSubtitle.Text = "Update the price, quantities, or details of your existing surplus listing.";
-                        btnSubmit.Text = "Update Stock Listing \u2192";
+                        litPageTitle.Text = "Edit Stock Listing";
+                        litPageSubtitle.Text = "Update the price, quantities, or details of your existing listing.";
+                        btnSubmit.Text = "Update Listing \u2192";
                         filldata();
                     }
                     else
@@ -74,42 +87,90 @@ namespace ShopSupply.Shop
                 txtBrand.Text = row["Brand"] != null ? row["Brand"].ToString() : "";
 
                 string rawDesc = row["Description"] != null ? row["Description"].ToString() : "";
-                if (rawDesc.Contains("\n\n[Logistics]"))
+                string rowStatus = row["Status"] != null ? row["Status"].ToString() : "Active";
+                string rowCode = row["ProductCode"] != null ? row["ProductCode"].ToString() : "";
+                bool isNeed = string.Equals(rowStatus, "Need", StringComparison.OrdinalIgnoreCase) || rowCode.StartsWith("NEED-", StringComparison.OrdinalIgnoreCase);
+
+                if (isNeed)
                 {
-                    txtDescription.Text = rawDesc.Substring(0, rawDesc.IndexOf("\n\n[Logistics]")).Trim();
-                }
-                else if (rawDesc.StartsWith("[Logistics]"))
-                {
-                    txtDescription.Text = "";
+                    hfPostMode.Value = "need";
+                    litPageTitle.Text = "Edit Need Request";
+                    litPageSubtitle.Text = "Update your remaining stock, needed quantity, or urgency details.";
+                    btnSubmit.Text = "Update Need Request \u2192";
+
+                    txtNeededQty.Text = row["Quantity"] != null ? row["Quantity"].ToString() : "1";
+                    string unit = row["Unit"] != null ? row["Unit"].ToString() : "pieces";
+                    if (ddlNeedUnit.Items.FindByValue(unit) != null)
+                    {
+                        ddlNeedUnit.SelectedValue = unit;
+                    }
+                    if (row["SellingPrice"] != null && row["SellingPrice"] != DBNull.Value)
+                    {
+                        decimal targetVal = Convert.ToDecimal(row["SellingPrice"]);
+                        txtTargetPrice.Text = targetVal > 0 ? string.Format("{0:0.##}", targetVal) : "";
+                    }
+
+                    if (rawDesc.Contains("[NeedMeta]"))
+                    {
+                        int idx = rawDesc.IndexOf("[NeedMeta]");
+                        txtNeedNotes.Text = idx > 0 ? rawDesc.Substring(0, idx).Trim() : "";
+                        string meta = rawDesc.Substring(idx);
+                        foreach (string part in meta.Split('|'))
+                        {
+                            string p = part.Trim();
+                            if (p.StartsWith("Remaining:")) txtRemainingQty.Text = p.Replace("Remaining:", "").Trim();
+                            else if (p.StartsWith("Urgency:"))
+                            {
+                                string urg = p.Replace("Urgency:", "").Trim();
+                                if (ddlUrgency.Items.FindByValue(urg) != null) ddlUrgency.SelectedValue = urg;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        txtNeedNotes.Text = rawDesc;
+                    }
                 }
                 else
                 {
-                    txtDescription.Text = rawDesc;
-                }
+                    hfPostMode.Value = "surplus";
+                    if (rawDesc.Contains("\n\n[Logistics]"))
+                    {
+                        txtDescription.Text = rawDesc.Substring(0, rawDesc.IndexOf("\n\n[Logistics]")).Trim();
+                    }
+                    else if (rawDesc.StartsWith("[Logistics]"))
+                    {
+                        txtDescription.Text = "";
+                    }
+                    else
+                    {
+                        txtDescription.Text = rawDesc;
+                    }
 
-                txtQuantity.Text = row["Quantity"] != null ? row["Quantity"].ToString() : "1";
+                    txtQuantity.Text = row["Quantity"] != null ? row["Quantity"].ToString() : "1";
 
-                string unit = row["Unit"] != null ? row["Unit"].ToString() : "kg";
-                if (ddlUnit.Items.FindByValue(unit) != null)
-                {
-                    ddlUnit.SelectedValue = unit;
-                }
+                    string unit = row["Unit"] != null ? row["Unit"].ToString() : "kg";
+                    if (ddlUnit.Items.FindByValue(unit) != null)
+                    {
+                        ddlUnit.SelectedValue = unit;
+                    }
 
-                if (row["OriginalPrice"] != null && row["OriginalPrice"] != DBNull.Value)
-                {
-                    decimal origVal = Convert.ToDecimal(row["OriginalPrice"]);
-                    txtOriginalPrice.Text = origVal > 0 ? string.Format("{0:0.##}", origVal) : "";
-                }
+                    if (row["OriginalPrice"] != null && row["OriginalPrice"] != DBNull.Value)
+                    {
+                        decimal origVal = Convert.ToDecimal(row["OriginalPrice"]);
+                        txtOriginalPrice.Text = origVal > 0 ? string.Format("{0:0.##}", origVal) : "";
+                    }
 
-                if (row["SellingPrice"] != null && row["SellingPrice"] != DBNull.Value)
-                {
-                    decimal sellVal = Convert.ToDecimal(row["SellingPrice"]);
-                    txtSellingPrice.Text = string.Format("{0:0.##}", sellVal);
+                    if (row["SellingPrice"] != null && row["SellingPrice"] != DBNull.Value)
+                    {
+                        decimal sellVal = Convert.ToDecimal(row["SellingPrice"]);
+                        txtSellingPrice.Text = string.Format("{0:0.##}", sellVal);
+                    }
                 }
 
                 ViewState["existingImage"] = row["Image"] != null ? row["Image"].ToString() : "";
-                ViewState["productCode"] = row["ProductCode"] != null ? row["ProductCode"].ToString() : "";
-                ViewState["status"] = row["Status"] != null ? row["Status"].ToString() : "Active";
+                ViewState["productCode"] = rowCode;
+                ViewState["status"] = rowStatus;
             }
             catch (Exception)
             {
@@ -183,51 +244,95 @@ namespace ShopSupply.Shop
                 return;
             }
 
-            int quantity;
-            if (!int.TryParse(txtQuantity.Text.Trim(), out quantity) || quantity <= 0)
-            {
-                lblError.Text = "Available Quantity must be a valid positive whole number.";
-                lblError.Visible = true;
-                return;
-            }
+            bool isNeedMode = string.Equals(hfPostMode.Value, "need", StringComparison.OrdinalIgnoreCase);
 
-            decimal sellingPrice;
-            if (!decimal.TryParse(txtSellingPrice.Text.Trim(), out sellingPrice) || sellingPrice < 0)
-            {
-                lblError.Text = "Selling Price must be a valid non-negative number.";
-                lblError.Visible = true;
-                return;
-            }
-
+            int quantity = 0;
+            decimal sellingPrice = 0;
             decimal originalPrice = 0;
-            if (!string.IsNullOrWhiteSpace(txtOriginalPrice.Text))
+            string brand = "";
+            string unit = "";
+            string fullDesc = "";
+            string statusToSave = isNeedMode ? "Need" : "Active";
+
+            if (isNeedMode)
             {
-                if (!decimal.TryParse(txtOriginalPrice.Text.Trim(), out originalPrice) || originalPrice < 0)
+                int remainingQty;
+                if (!int.TryParse(txtRemainingQty.Text.Trim(), out remainingQty) || remainingQty < 0)
                 {
-                    lblError.Text = "Original MRP must be a valid non-negative number.";
+                    lblError.Text = "Current Remaining Qty must be 0 or a positive whole number.";
                     lblError.Visible = true;
                     return;
                 }
+
+                if (!int.TryParse(txtNeededQty.Text.Trim(), out quantity) || quantity <= 0)
+                {
+                    lblError.Text = "Needed Qty must be a valid positive whole number.";
+                    lblError.Visible = true;
+                    return;
+                }
+
+                if (!string.IsNullOrWhiteSpace(txtTargetPrice.Text))
+                {
+                    if (!decimal.TryParse(txtTargetPrice.Text.Trim(), out sellingPrice) || sellingPrice < 0)
+                    {
+                        lblError.Text = "Target Price per Unit must be a valid non-negative number.";
+                        lblError.Visible = true;
+                        return;
+                    }
+                }
+
+                brand = "Need Request";
+                unit = ddlNeedUnit.SelectedValue;
+                string notes = txtNeedNotes.Text.Trim();
+                string urgency = ddlUrgency.SelectedValue;
+                string needMeta = "[NeedMeta] | Remaining: " + remainingQty + " | Needed: " + quantity + " | Urgency: " + urgency;
+                fullDesc = string.IsNullOrEmpty(notes) ? needMeta : notes + "\n\n" + needMeta;
             }
-
-            string brand = txtBrand.Text.Trim();
-            string unit = ddlUnit.SelectedValue;
-            string baseDesc = txtDescription.Text.Trim();
-
-            // Documented metadata append for supplementary fields unsupported by Stock_TBL columns
-            var extra = new StringBuilder();
-            if (!string.IsNullOrWhiteSpace(txtMOQ.Text)) extra.Append(" | MOQ: " + txtMOQ.Text.Trim());
-            if (!string.IsNullOrWhiteSpace(txtExpiryDate.Text)) extra.Append(" | Expiry: " + txtExpiryDate.Text.Trim());
-            if (!string.IsNullOrWhiteSpace(txtBatchNumber.Text)) extra.Append(" | Batch: " + txtBatchNumber.Text.Trim());
-            if (!string.IsNullOrWhiteSpace(txtPickupLocation.Text)) extra.Append(" | Pickup: " + txtPickupLocation.Text.Trim());
-            if (!string.IsNullOrWhiteSpace(txtAdditionalNotes.Text)) extra.Append(" | Notes: " + txtAdditionalNotes.Text.Trim());
-
-            string fullDesc = baseDesc;
-            if (extra.Length > 0)
+            else
             {
-                fullDesc = string.IsNullOrEmpty(baseDesc)
-                    ? "[Logistics]" + extra.ToString()
-                    : baseDesc + "\n\n[Logistics]" + extra.ToString();
+                if (!int.TryParse(txtQuantity.Text.Trim(), out quantity) || quantity <= 0)
+                {
+                    lblError.Text = "Available Quantity must be a valid positive whole number.";
+                    lblError.Visible = true;
+                    return;
+                }
+
+                if (!decimal.TryParse(txtSellingPrice.Text.Trim(), out sellingPrice) || sellingPrice < 0)
+                {
+                    lblError.Text = "Selling Price must be a valid non-negative number.";
+                    lblError.Visible = true;
+                    return;
+                }
+
+                if (!string.IsNullOrWhiteSpace(txtOriginalPrice.Text))
+                {
+                    if (!decimal.TryParse(txtOriginalPrice.Text.Trim(), out originalPrice) || originalPrice < 0)
+                    {
+                        lblError.Text = "Original MRP must be a valid non-negative number.";
+                        lblError.Visible = true;
+                        return;
+                    }
+                }
+
+                brand = txtBrand.Text.Trim();
+                unit = ddlUnit.SelectedValue;
+                string baseDesc = txtDescription.Text.Trim();
+
+                // Documented metadata append for supplementary fields unsupported by Stock_TBL columns
+                var extra = new StringBuilder();
+                if (!string.IsNullOrWhiteSpace(txtMOQ.Text)) extra.Append(" | MOQ: " + txtMOQ.Text.Trim());
+                if (!string.IsNullOrWhiteSpace(txtExpiryDate.Text)) extra.Append(" | Expiry: " + txtExpiryDate.Text.Trim());
+                if (!string.IsNullOrWhiteSpace(txtBatchNumber.Text)) extra.Append(" | Batch: " + txtBatchNumber.Text.Trim());
+                if (!string.IsNullOrWhiteSpace(txtPickupLocation.Text)) extra.Append(" | Pickup: " + txtPickupLocation.Text.Trim());
+                if (!string.IsNullOrWhiteSpace(txtAdditionalNotes.Text)) extra.Append(" | Notes: " + txtAdditionalNotes.Text.Trim());
+
+                fullDesc = baseDesc;
+                if (extra.Length > 0)
+                {
+                    fullDesc = string.IsNullOrEmpty(baseDesc)
+                        ? "[Logistics]" + extra.ToString()
+                        : baseDesc + "\n\n[Logistics]" + extra.ToString();
+                }
             }
 
             if (!imageupload())
@@ -242,18 +347,18 @@ namespace ShopSupply.Shop
                 if (ViewState["id"] == null)
                 {
                     // INSERT operation
-                    string pCode = "SKU-GVP-" + new Random().Next(100, 999);
+                    string pCode = (isNeedMode ? "NEED-" : "SKU-GVP-") + new Random().Next(100, 999);
                     string imgPath = !string.IsNullOrEmpty(fnm) ? fnm : "logo-clean.png";
 
-                    stock.insert(userId, pCode, productName, category, brand, fullDesc, quantity, unit, originalPrice, sellingPrice, imgPath, "Active");
+                    stock.insert(userId, pCode, productName, category, brand, fullDesc, quantity, unit, originalPrice, sellingPrice, imgPath, statusToSave);
                     Response.Redirect("~/Shop/MyStock.aspx");
                 }
                 else
                 {
                     // UPDATE operation with strict ownership validation (WHERE Id=@Id AND UserId=@UserId)
                     int stockId = Convert.ToInt32(ViewState["id"]);
-                    string pCode = ViewState["productCode"] != null ? ViewState["productCode"].ToString() : ("SKU-GVP-" + stockId);
-                    string status = ViewState["status"] != null ? ViewState["status"].ToString() : "Active";
+                    string pCode = ViewState["productCode"] != null ? ViewState["productCode"].ToString() : ((isNeedMode ? "NEED-" : "SKU-GVP-") + stockId);
+                    string status = statusToSave;
                     string imgPath = !string.IsNullOrEmpty(fnm)
                         ? fnm
                         : (ViewState["existingImage"] != null ? ViewState["existingImage"].ToString() : "logo-clean.png");

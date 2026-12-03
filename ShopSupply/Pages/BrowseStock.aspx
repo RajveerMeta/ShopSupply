@@ -57,8 +57,25 @@
         .browse-stock-page .browse-search-area {
             display: flex;
             gap: 12px;
-            margin-bottom: 2.5rem;
+            margin-bottom: 1.5rem;
             max-width: 760px;
+        }
+
+        .browse-stock-page .browse-toolbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 0 0 2rem;
+            padding-bottom: 1.15rem;
+            border-bottom: 1px solid var(--line, #d6ded7);
+        }
+
+        .browse-stock-page .toolbar-divider {
+            width: 1px;
+            height: 20px;
+            background: var(--line, #d6ded7);
+            margin: 0 4px;
         }
 
         .browse-stock-page .browse-search-input {
@@ -258,126 +275,138 @@
             border-color: var(--orange, #ff5b2b);
         }
 
-        .browse-stock-page .product-grid {
+        .browse-stock-page .stock-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
+            gap: 1.25rem;
             margin-bottom: 2.5rem;
         }
 
-        .browse-stock-page .product-item {
+        .browse-stock-page .stock-card {
             display: flex;
             flex-direction: column;
+            min-width: 0;
+            padding: 1.15rem;
+            background: var(--paper, #fffdf9);
             border: 1px solid var(--line, #d6ded7);
             border-radius: 10px;
-            background: #ffffff;
-            overflow: hidden;
             box-shadow: 0 4px 16px rgba(16, 38, 34, 0.04);
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
-        .browse-stock-page .product-item:hover {
+        .browse-stock-page .stock-card:hover {
             transform: translateY(-3px);
-            border-color: var(--line-dark, #b8c4ba);
+            border-color: var(--ink, #102622);
             box-shadow: 0 10px 28px rgba(16, 38, 34, 0.1);
         }
 
-        .browse-stock-page .product-image-area {
-            width: 100%;
-            height: 150px;
+        .browse-stock-page .stock-card.is-need {
+            border-top: 3px solid var(--orange, #ff5b2b);
+        }
+
+        .browse-stock-page .stock-card.is-surplus {
+            border-top: 3px solid var(--ink, #102622);
+        }
+
+        .browse-stock-page .stock-card .stock-illustration {
+            height: 132px;
+            margin: 0.9rem 0 1rem;
+            border-radius: 6px;
             background: var(--cream, #f6f3ec);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-bottom: 1px solid var(--line, #d6ded7);
+            border: 1px solid var(--line, #d6ded7);
         }
 
-        .browse-stock-page .product-image-placeholder {
-            font: 800 24px var(--display, Manrope, sans-serif);
-            letter-spacing: -.04em;
-            color: var(--ink-soft, #31504a);
-            opacity: 0.7;
+        .browse-stock-page .stock-card .stock-illustration span {
+            font: 800 22px/0.95 var(--display, Manrope, sans-serif);
+            letter-spacing: -0.05em;
         }
 
-        .browse-stock-page .product-content {
-            padding: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            box-sizing: border-box;
-        }
-
-        .browse-stock-page .product-category {
-            font: 600 10.5px var(--mono, monospace);
-            text-transform: uppercase;
-            letter-spacing: .08em;
-            color: var(--orange, #ff5b2b);
-            margin-bottom: 0.35rem;
-        }
-
-        .browse-stock-page .product-name {
-            font: 700 16px/1.35 var(--display, Manrope, sans-serif);
-            color: var(--ink, #102622);
-            margin: 0 0 1rem;
-        }
-
-        .browse-stock-page .product-meta {
-            font-size: 13px;
+        .browse-stock-page .stock-meta {
+            font-size: 12.5px;
             color: var(--muted, #71807a);
-            margin-bottom: 1.25rem;
+            margin: 0.75rem 0 1rem;
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
+            gap: 0.35rem;
         }
-        
-        .browse-stock-page .product-meta strong {
+
+        .browse-stock-page .stock-meta strong {
             color: var(--ink, #102622);
             font-weight: 600;
         }
 
-        .browse-stock-page .product-footer {
-            margin-top: auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 1.15rem;
-            border-top: 1px solid var(--line, #e5ece6);
+        .browse-stock-page .stock-qty-highlight {
+            color: var(--ink, #102622);
+            font: 700 12px var(--mono, 'DM Mono', monospace);
         }
 
-        .browse-stock-page .product-status {
-            font: 600 11px var(--mono, monospace);
+        .browse-stock-page .stock-card.is-need .stock-qty-highlight {
+            color: var(--orange-dark, #df4520);
+        }
+
+        .browse-stock-page .status-pill {
+            font: 600 10.5px var(--mono, 'DM Mono', monospace);
+            text-transform: uppercase;
+            letter-spacing: .04em;
             padding: 4px 10px;
             border-radius: 99px;
-            background: #e6f7ed;
-            color: #137333;
-            letter-spacing: .02em;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
-        .browse-stock-page .product-status::before {
+        .browse-stock-page .status-pill::before {
             content: '';
-            width: 5px;
-            height: 5px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
             background: currentColor;
         }
 
-        .browse-stock-page .product-status.limited {
-            background: #fff8e1;
-            color: #b06000;
+        .browse-stock-page .status-active {
+            background: #e6f7ed;
+            color: #137333;
+            border: 1px solid #a8dab5;
         }
 
-        .browse-stock-page .product-action {
+        .browse-stock-page .status-pending {
+            background: #fff8e1;
+            color: #b06000;
+            border: 1px solid #ffe082;
+        }
+
+        .browse-stock-page .stock-footer {
+            margin-top: auto;
+            padding-top: 0.9rem;
+            border-top: 1px solid var(--line, #d6ded7);
+        }
+
+        .browse-stock-page .stock-cta {
             font: 700 12.5px var(--display, Manrope, sans-serif);
             color: var(--ink, #102622);
-            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             transition: color 0.2s ease;
         }
 
-        .browse-stock-page .product-action:hover {
+        .browse-stock-page .stock-card.is-need .stock-cta {
+            color: var(--orange-dark, #df4520);
+        }
+
+        .browse-stock-page .stock-cta:hover {
             color: var(--orange, #ff5b2b);
+        }
+
+        .browse-stock-page .empty-filter-state {
+            display: none;
+            padding: 2.5rem;
+            text-align: center;
+            background: var(--paper, #fffdf9);
+            border: 1px dashed var(--line, #d6ded7);
+            border-radius: 10px;
+            color: var(--muted, #71807a);
+            margin-bottom: 2rem;
         }
         
         .browse-stock-page .browse-pagination {
@@ -418,7 +447,7 @@
 
         /* Responsive adjustments */
         @media (max-width: 1100px) {
-            .browse-stock-page .product-grid {
+            .browse-stock-page .stock-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
         }
@@ -447,7 +476,7 @@
             .browse-stock-page .browse-search-btn {
                 width: 100%;
             }
-            .browse-stock-page .product-grid {
+            .browse-stock-page .stock-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -459,32 +488,44 @@
         <div class="browse-container">
             
             <header class="browse-header">
-                <span class="browse-eyebrow">Browse Stock</span>
-                <h1 class="browse-title">Find the stock you need.</h1>
-                <p class="browse-subtitle">Browse available surplus inventory from nearby verified retailers and suppliers without traditional wholesale delay.</p>
+                <span class="browse-eyebrow">Local Shop Exchange</span>
+                <h1 class="browse-title">Urgent Needs &amp; Surplus Stock.</h1>
+                <p class="browse-subtitle">Fulfill urgent Need Requests from nearby shopkeepers running low, or request surplus inventory from local shops ready to supply.</p>
             </header>
 
             <div class="browse-search-area">
-                <asp:TextBox ID="txtSearch" runat="server" CssClass="browse-search-input" placeholder="Search products, categories or suppliers..."></asp:TextBox>
+                <asp:TextBox ID="txtSearch" runat="server" CssClass="browse-search-input" placeholder="Search items (e.g. Bottle Caps, Rice, Water), shops or locations..."></asp:TextBox>
                 <asp:Button ID="btnSearch" runat="server" Text="Search" CssClass="browse-search-btn" OnClientClick="return false;" />
+            </div>
+
+            <div class="browse-toolbar" role="group" aria-label="Filter by listing type and category">
+                <button type="button" class="filter-chip is-active" data-filter-type="all">All</button>
+                <button type="button" class="filter-chip" data-filter-type="need">Urgent Needs</button>
+                <button type="button" class="filter-chip" data-filter-type="surplus">Surplus Available</button>
+                <span class="toolbar-divider" aria-hidden="true"></span>
+                <button type="button" class="filter-chip" data-filter-category="packaging">Packaging / Caps</button>
+                <button type="button" class="filter-chip" data-filter-category="beverages">Beverages</button>
+                <button type="button" class="filter-chip" data-filter-category="grocery">Groceries</button>
+                <button type="button" class="filter-chip" data-filter-category="household">Household</button>
+                <button type="button" class="filter-chip" data-filter-category="stationery">Stationery</button>
+                <button type="button" class="filter-chip" data-filter-category="personal-care">Personal Care</button>
             </div>
 
             <div class="browse-layout">
                 
                 <aside class="browse-sidebar">
-                    <h2 class="filter-heading">Filter Stock</h2>
+                    <h2 class="filter-heading">Filter Exchange</h2>
                     
                     <div class="filter-group">
                         <label class="filter-label" for="category-filter">Category</label>
                         <select id="category-filter" class="filter-select">
                             <option value="">All categories</option>
-                            <option value="grocery">Grocery &amp; Staples</option>
+                            <option value="packaging">Packaging / Caps</option>
                             <option value="beverages">Beverages</option>
+                            <option value="grocery">Groceries &amp; Staples</option>
                             <option value="personal-care">Personal Care</option>
                             <option value="household">Household &amp; Cleaning</option>
                             <option value="stationery">Stationery</option>
-                            <option value="electronics">Electronics</option>
-                            <option value="other">Other</option>
                         </select>
                     </div>
 
@@ -501,196 +542,274 @@
                     </div>
 
                     <div class="filter-group">
-                        <label class="filter-label" for="availability-filter">Availability</label>
+                        <label class="filter-label" for="availability-filter">Listing Type</label>
                         <select id="availability-filter" class="filter-select">
-                            <option value="">All stock</option>
-                            <option value="available">Available now</option>
-                            <option value="limited">Limited stock</option>
+                            <option value="">All listings</option>
+                            <option value="need">Urgent Needs</option>
+                            <option value="surplus">Surplus Available</option>
                         </select>
                     </div>
 
-                    <button type="button" class="filter-clear">Clear filters</button>
+                    <button type="button" class="filter-clear" id="btnClearFilters">Clear filters</button>
                 </aside>
 
                 <div class="browse-main">
                     
                     <div class="results-header">
                         <div class="results-title-area">
-                            <h2 class="results-title">Available Stock</h2>
-                            <span class="results-count">248 items available in network</span>
+                            <h2 class="results-title">Exchange Board</h2>
+                            <span class="results-count" id="resultsCount">9 listings in local network</span>
                         </div>
                         <div class="sort-area">
                             <label class="sort-label" for="sort-filter">Sort by</label>
                             <select id="sort-filter" class="sort-select">
-                                <option value="newest">Newest Listed</option>
-                                <option value="available">Most available</option>
+                                <option value="newest">Urgent First</option>
+                                <option value="available">Highest Quantity</option>
                                 <option value="name">Name A&ndash;Z</option>
                             </select>
                         </div>
                     </div>
 
-                    <div class="product-grid">
+                    <div class="stock-grid" id="stockGrid">
                         
-                        <!-- Product 1 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">RICE</span>
+                        <!-- Need Request 1: Bottle Caps -->
+                        <article class="stock-card is-need" data-type="need" data-category="packaging" data-location="bengaluru" data-qty="15" data-name="Bottle Caps 28mm">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Packaging / Caps</span>
+                                <span class="stock-distance">Indiranagar</span>
                             </div>
-                            <div class="product-content">
-                                <span class="product-category">Grocery &amp; Staples</span>
-                                <h3 class="product-name">Premium Basmati Rice</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 120 units</span>
-                                    <span><strong>Supplier:</strong> Shree Traders</span>
-                                    <span><strong>Location:</strong> Indiranagar, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status">Available</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
+                            <div class="stock-illustration illustration-milk" aria-hidden="true">
+                                <span>BOTTLE<br />CAPS</span><i></i>
                             </div>
-                        </article>
-
-                        <!-- Product 2 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">WATER</span>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>28mm Bottle Caps</h3>
+                                    <p>Shop A &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">5 left &bull; Needs 15 Caps</strong>
                             </div>
-                            <div class="product-content">
-                                <span class="product-category">Beverages</span>
-                                <h3 class="product-name">Packaged Drinking Water</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 80 cases</span>
-                                    <span><strong>Supplier:</strong> FreshMart Supplies</span>
-                                    <span><strong>Location:</strong> Koramangala, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status">Available</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
+                            <div class="stock-meta">
+                                <span><strong>Remaining:</strong> 5 caps in shop</span>
+                                <span><strong>Requested:</strong> 15 caps (Same-day)</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-pending">NEEDED</span>
+                                <a href="<%= ResolveUrl("~/Shop/Requests.aspx?mode=fulfill") %>" class="stock-cta">Accept &amp; Supply &rarr;</a>
                             </div>
                         </article>
 
-                        <!-- Product 3 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">CLEANER</span>
+                        <!-- Surplus 1: Bottle Caps -->
+                        <article class="stock-card is-surplus" data-type="surplus" data-category="packaging" data-location="bengaluru" data-qty="40" data-name="Bottle Caps 28mm Surplus">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Packaging / Caps</span>
+                                <span class="stock-distance">Koramangala</span>
                             </div>
-                            <div class="product-content">
-                                <span class="product-category">Household</span>
-                                <h3 class="product-name">Household Cleaning Pack</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 35 units</span>
-                                    <span><strong>Supplier:</strong> City Wholesale</span>
-                                    <span><strong>Location:</strong> Whitefield, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status limited">Limited stock</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
+                            <div class="stock-illustration illustration-pasta" aria-hidden="true">
+                                <span>SURPLUS<br />CAPS</span><i></i>
                             </div>
-                        </article>
-
-                        <!-- Product 4 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">STATIONERY</span>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>28mm Bottle Caps</h3>
+                                    <p>Shop B &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">40 Caps available</strong>
                             </div>
-                            <div class="product-content">
-                                <span class="product-category">Stationery</span>
-                                <h3 class="product-name">Office Stationery Set</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 65 sets</span>
-                                    <span><strong>Supplier:</strong> Patel Supplies</span>
-                                    <span><strong>Location:</strong> Jayanagar, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status">Available</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
+                            <div class="stock-meta">
+                                <span><strong>Available:</strong> 40 caps ready</span>
+                                <span><strong>Pickup:</strong> 1.2 km away</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-active">SURPLUS</span>
+                                <a href="<%= ResolveUrl("~/Shop/StockDetails.aspx") %>" class="stock-cta">Request Stock &rarr;</a>
                             </div>
                         </article>
 
-                        <!-- Product 5 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">ELECTRONICS</span>
+                        <!-- Need Request 2: PET Bottles -->
+                        <article class="stock-card is-need" data-type="need" data-category="packaging" data-location="bengaluru" data-qty="50" data-name="500ml PET Bottles">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Packaging / Caps</span>
+                                <span class="stock-distance">HSR Layout</span>
                             </div>
-                            <div class="product-content">
-                                <span class="product-category">Electronics</span>
-                                <h3 class="product-name">LED Smart Bulbs</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 25 units</span>
-                                    <span><strong>Supplier:</strong> ElectroHub</span>
-                                    <span><strong>Location:</strong> HSR Layout, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status limited">Limited stock</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
+                            <div class="stock-illustration illustration-milk" aria-hidden="true">
+                                <span>PET<br />BOTTLES</span><i></i>
                             </div>
-                        </article>
-
-                        <!-- Product 6 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">SOAP</span>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>500ml PET Bottles</h3>
+                                    <p>FreshJuice Corner &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">12 left &bull; Needs 50 Units</strong>
                             </div>
-                            <div class="product-content">
-                                <span class="product-category">Personal Care</span>
-                                <h3 class="product-name">Organic Bath Soap Box</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 150 units</span>
-                                    <span><strong>Supplier:</strong> Nature Essence</span>
-                                    <span><strong>Location:</strong> Malleshwaram, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status">Available</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
+                            <div class="stock-meta">
+                                <span><strong>Remaining:</strong> 12 bottles in shop</span>
+                                <span><strong>Requested:</strong> 50 units (Urgent)</span>
                             </div>
-                        </article>
-                        
-                        <!-- Product 7 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">SPICES</span>
-                            </div>
-                            <div class="product-content">
-                                <span class="product-category">Grocery &amp; Staples</span>
-                                <h3 class="product-name">Mixed Spices Carton</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 40 cartons</span>
-                                    <span><strong>Supplier:</strong> Quality Foods Inc</span>
-                                    <span><strong>Location:</strong> Yeshwanthpur, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status">Available</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
-                            </div>
-                        </article>
-                        
-                        <!-- Product 8 -->
-                        <article class="product-item">
-                            <div class="product-image-area" aria-hidden="true">
-                                <span class="product-image-placeholder">COFFEE</span>
-                            </div>
-                            <div class="product-content">
-                                <span class="product-category">Beverages</span>
-                                <h3 class="product-name">Roasted Coffee Beans</h3>
-                                <div class="product-meta">
-                                    <span><strong>Available:</strong> 15 kg</span>
-                                    <span><strong>Supplier:</strong> Cafe Wholesale</span>
-                                    <span><strong>Location:</strong> Indiranagar, Bengaluru</span>
-                                </div>
-                                <div class="product-footer">
-                                    <span class="product-status limited">Limited stock</span>
-                                    <a href="#" class="product-action">View details &rarr;</a>
-                                </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-pending">NEEDED</span>
+                                <a href="<%= ResolveUrl("~/Shop/Requests.aspx?mode=fulfill") %>" class="stock-cta">Accept &amp; Supply &rarr;</a>
                             </div>
                         </article>
 
+                        <!-- Surplus 2: Basmati Rice -->
+                        <article class="stock-card is-surplus" data-type="surplus" data-category="grocery" data-location="bengaluru" data-qty="120" data-name="Premium Basmati Rice">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Groceries</span>
+                                <span class="stock-distance">Indiranagar</span>
+                            </div>
+                            <div class="stock-illustration illustration-pasta" aria-hidden="true">
+                                <span>BASMATI<br />RICE</span><i></i>
+                            </div>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>Premium Basmati Rice</h3>
+                                    <p>Shree Traders &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">120 kg available</strong>
+                            </div>
+                            <div class="stock-meta">
+                                <span><strong>Available:</strong> 120 units (1kg packs)</span>
+                                <span><strong>Supplier:</strong> Shree Traders</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-active">SURPLUS</span>
+                                <a href="<%= ResolveUrl("~/Shop/StockDetails.aspx") %>" class="stock-cta">Request Stock &rarr;</a>
+                            </div>
+                        </article>
+
+                        <!-- Surplus 3: Drinking Water -->
+                        <article class="stock-card is-surplus" data-type="surplus" data-category="beverages" data-location="bengaluru" data-qty="80" data-name="Packaged Drinking Water">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Beverages</span>
+                                <span class="stock-distance">Koramangala</span>
+                            </div>
+                            <div class="stock-illustration illustration-soap" aria-hidden="true">
+                                <span>DRINKING<br />WATER</span><i></i>
+                            </div>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>Packaged Drinking Water</h3>
+                                    <p>FreshMart Supplies &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">80 cases available</strong>
+                            </div>
+                            <div class="stock-meta">
+                                <span><strong>Available:</strong> 80 cases (24x500ml)</span>
+                                <span><strong>Supplier:</strong> FreshMart Supplies</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-active">SURPLUS</span>
+                                <a href="<%= ResolveUrl("~/Shop/StockDetails.aspx") %>" class="stock-cta">Request Stock &rarr;</a>
+                            </div>
+                        </article>
+
+                        <!-- Need Request 3: Coffee Beans -->
+                        <article class="stock-card is-need" data-type="need" data-category="beverages" data-location="bengaluru" data-qty="15" data-name="Roasted Coffee Beans">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Beverages</span>
+                                <span class="stock-distance">Indiranagar</span>
+                            </div>
+                            <div class="stock-illustration illustration-milk" aria-hidden="true">
+                                <span>COFFEE<br />BEANS</span><i></i>
+                            </div>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>Roasted Coffee Beans</h3>
+                                    <p>Daily Brew Shop &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">2 kg left &bull; Needs 15 kg</strong>
+                            </div>
+                            <div class="stock-meta">
+                                <span><strong>Remaining:</strong> 2 kg in shop</span>
+                                <span><strong>Requested:</strong> 15 kg (Same-day)</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-pending">NEEDED</span>
+                                <a href="<%= ResolveUrl("~/Shop/Requests.aspx?mode=fulfill") %>" class="stock-cta">Accept &amp; Supply &rarr;</a>
+                            </div>
+                        </article>
+
+                        <!-- Surplus 4: Cleaning Pack -->
+                        <article class="stock-card is-surplus" data-type="surplus" data-category="household" data-location="bengaluru" data-qty="35" data-name="Household Cleaning Pack">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Household</span>
+                                <span class="stock-distance">Whitefield</span>
+                            </div>
+                            <div class="stock-illustration illustration-soap" aria-hidden="true">
+                                <span>CLEANING<br />PACK</span><i></i>
+                            </div>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>Household Cleaning Pack</h3>
+                                    <p>City Wholesale &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">35 units available</strong>
+                            </div>
+                            <div class="stock-meta">
+                                <span><strong>Available:</strong> 35 multi-packs</span>
+                                <span><strong>Supplier:</strong> City Wholesale</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-active">SURPLUS</span>
+                                <a href="<%= ResolveUrl("~/Shop/StockDetails.aspx") %>" class="stock-cta">Request Stock &rarr;</a>
+                            </div>
+                        </article>
+
+                        <!-- Surplus 5: Stationery -->
+                        <article class="stock-card is-surplus" data-type="surplus" data-category="stationery" data-location="bengaluru" data-qty="65" data-name="Office Stationery Set">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Stationery</span>
+                                <span class="stock-distance">Jayanagar</span>
+                            </div>
+                            <div class="stock-illustration illustration-pasta" aria-hidden="true">
+                                <span>OFFICE<br />STATIONERY</span><i></i>
+                            </div>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>Office Stationery Set</h3>
+                                    <p>Patel Supplies &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">65 sets available</strong>
+                            </div>
+                            <div class="stock-meta">
+                                <span><strong>Available:</strong> 65 boxed sets</span>
+                                <span><strong>Supplier:</strong> Patel Supplies</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-active">SURPLUS</span>
+                                <a href="<%= ResolveUrl("~/Shop/StockDetails.aspx") %>" class="stock-cta">Request Stock &rarr;</a>
+                            </div>
+                        </article>
+
+                        <!-- Surplus 6: Bath Soap -->
+                        <article class="stock-card is-surplus" data-type="surplus" data-category="personal-care" data-location="bengaluru" data-qty="150" data-name="Organic Bath Soap Box">
+                            <div class="stock-card-top">
+                                <span class="stock-category">Personal Care</span>
+                                <span class="stock-distance">Malleshwaram</span>
+                            </div>
+                            <div class="stock-illustration illustration-soap" aria-hidden="true">
+                                <span>BATH<br />SOAP</span><i></i>
+                            </div>
+                            <div class="stock-info">
+                                <div>
+                                    <h3>Organic Bath Soap Box</h3>
+                                    <p>Nature Essence &bull; Bengaluru</p>
+                                </div>
+                                <strong class="stock-qty-highlight">150 units available</strong>
+                            </div>
+                            <div class="stock-meta">
+                                <span><strong>Available:</strong> 150 units</span>
+                                <span><strong>Supplier:</strong> Nature Essence</span>
+                            </div>
+                            <div class="stock-footer">
+                                <span class="status-pill status-active">SURPLUS</span>
+                                <a href="<%= ResolveUrl("~/Shop/StockDetails.aspx") %>" class="stock-cta">Request Stock &rarr;</a>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <div class="empty-filter-state" id="emptyFilterState">
+                        No Need Requests or Surplus listings match your current filters. Try clearing filters to view all local listings.
                     </div>
                     
                     <div class="browse-pagination">
@@ -707,6 +826,149 @@
             </div>
         </div>
     </main>
+
+    <script>
+        (function () {
+            var typeChips = document.querySelectorAll('[data-filter-type]');
+            var categoryChips = document.querySelectorAll('[data-filter-category]');
+            var cards = Array.prototype.slice.call(document.querySelectorAll('#stockGrid .stock-card'));
+            var categorySelect = document.getElementById('category-filter');
+            var locationSelect = document.getElementById('location-filter');
+            var typeSelect = document.getElementById('availability-filter');
+            var sortSelect = document.getElementById('sort-filter');
+            var searchInput = document.getElementById('<%= txtSearch.ClientID %>');
+            var searchBtn = document.getElementById('<%= btnSearch.ClientID %>');
+            var clearBtn = document.getElementById('btnClearFilters');
+            var resultsCount = document.getElementById('resultsCount');
+            var emptyState = document.getElementById('emptyFilterState');
+            var grid = document.getElementById('stockGrid');
+
+            var activeType = 'all';
+            var activeCategory = '';
+
+            function syncChips() {
+                typeChips.forEach(function (chip) {
+                    chip.classList.toggle('is-active', chip.getAttribute('data-filter-type') === activeType);
+                });
+                categoryChips.forEach(function (chip) {
+                    chip.classList.toggle('is-active', chip.getAttribute('data-filter-category') === activeCategory);
+                });
+            }
+
+            function applyFilters() {
+                var query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+                var loc = locationSelect ? locationSelect.value : '';
+                var visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    var cardType = card.getAttribute('data-type');
+                    var cardCat = card.getAttribute('data-category');
+                    var cardLoc = card.getAttribute('data-location');
+                    var text = card.textContent.toLowerCase();
+
+                    var matchType = activeType === 'all' || cardType === activeType;
+                    var matchCat = !activeCategory || cardCat === activeCategory;
+                    var matchLoc = !loc || cardLoc === loc;
+                    var matchQuery = !query || text.indexOf(query) !== -1;
+
+                    var show = matchType && matchCat && matchLoc && matchQuery;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visibleCount++;
+                });
+
+                if (resultsCount) {
+                    resultsCount.textContent = visibleCount + (visibleCount === 1 ? ' listing in local network' : ' listings in local network');
+                }
+                if (emptyState) {
+                    emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+                }
+            }
+
+            function applySort() {
+                if (!grid || !sortSelect) return;
+                var mode = sortSelect.value;
+                var sorted = cards.slice().sort(function (a, b) {
+                    if (mode === 'name') {
+                        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
+                    }
+                    if (mode === 'available') {
+                        return parseInt(b.getAttribute('data-qty'), 10) - parseInt(a.getAttribute('data-qty'), 10);
+                    }
+                    var aNeed = a.getAttribute('data-type') === 'need' ? 0 : 1;
+                    var bNeed = b.getAttribute('data-type') === 'need' ? 0 : 1;
+                    return aNeed - bNeed;
+                });
+                sorted.forEach(function (card) { grid.appendChild(card); });
+            }
+
+            typeChips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    activeType = chip.getAttribute('data-filter-type');
+                    if (typeSelect) typeSelect.value = activeType === 'all' ? '' : activeType;
+                    syncChips();
+                    applyFilters();
+                });
+            });
+
+            categoryChips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    var cat = chip.getAttribute('data-filter-category');
+                    activeCategory = (activeCategory === cat) ? '' : cat;
+                    if (categorySelect) categorySelect.value = activeCategory;
+                    syncChips();
+                    applyFilters();
+                });
+            });
+
+            if (categorySelect) {
+                categorySelect.addEventListener('change', function () {
+                    activeCategory = categorySelect.value;
+                    syncChips();
+                    applyFilters();
+                });
+            }
+
+            if (typeSelect) {
+                typeSelect.addEventListener('change', function () {
+                    activeType = typeSelect.value || 'all';
+                    syncChips();
+                    applyFilters();
+                });
+            }
+
+            if (locationSelect) locationSelect.addEventListener('change', applyFilters);
+            if (sortSelect) sortSelect.addEventListener('change', applySort);
+            if (searchInput) searchInput.addEventListener('input', applyFilters);
+            if (searchBtn) searchBtn.addEventListener('click', applyFilters);
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    activeType = 'all';
+                    activeCategory = '';
+                    if (categorySelect) categorySelect.value = '';
+                    if (locationSelect) locationSelect.value = '';
+                    if (typeSelect) typeSelect.value = '';
+                    if (searchInput) searchInput.value = '';
+                    syncChips();
+                    applyFilters();
+                });
+            }
+
+            var params = new URLSearchParams(window.location.search);
+            var paramType = params.get('type');
+            var paramCat = params.get('category');
+            if (paramType === 'need' || paramType === 'surplus') {
+                activeType = paramType;
+                if (typeSelect) typeSelect.value = paramType;
+            }
+            if (paramCat) {
+                activeCategory = paramCat;
+                if (categorySelect) categorySelect.value = paramCat;
+            }
+            syncChips();
+            applyFilters();
+        })();
+    </script>
 </asp:Content>
 <asp:Content ID="Content3" runat="server" contentplaceholderid="ContentPlaceHolder1">
 </asp:Content>

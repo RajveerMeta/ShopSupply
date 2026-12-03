@@ -57,12 +57,23 @@
                 <div>
                     <span style="font:600 11px var(--mono); color:var(--muted); display:block; margin-bottom:4px;">Quick Demo Auto-Fill:</span>
                     <div class="quick-fill-chips">
-                        <button type="button" class="quick-chip" data-sample='{"name":"Aashirvaad Sharbati Atta 10kg","category":"Grocery & Staples","brand":"ITC / Aashirvaad","qty":"40","unit":"bags","origPrice":"480","sellPrice":"410","desc":"Fresh sealed 10kg consumer packs. Surplus from corporate Diwali booking cancellation. Safe dry storage."}'>+ Atta 10kg</button>
-                        <button type="button" class="quick-chip" data-sample='{"name":"Fortune Sunlite Sunflower Oil 1L","category":"Grocery & Staples","brand":"Adani Wilmar","qty":"120","unit":"packets","origPrice":"135","sellPrice":"118","desc":"Standard manufacturer cartons containing 10 pouches each. Exp 2027. Immediate pickup available."}'>+ Sunflower Oil 1L</button>
-                        <button type="button" class="quick-chip" data-sample='{"name":"Dettol Soap Pack of 4 (125g each)","category":"Personal Care","brand":"Reckitt","qty":"85","unit":"packs","origPrice":"165","sellPrice":"138","desc":"Bulk original shrink-wrapped packs of 4. Sealed carton boxes."}'>+ Dettol Soap</button>
+                        <button type="button" class="quick-chip quick-chip-need" data-mode="need" data-sample='{"mode":"need","name":"28mm Bottle Caps","category":"Packaging / Caps","remaining":"5","needed":"15","unit":"pieces","urgency":"Urgent","targetPrice":"2.50","notes":"Only 5 caps left on the shelf. Need 15 caps urgently for today\u0027s orders."}'>+ Bottle Caps (5 left &bull; Need 15)</button>
+                        <button type="button" class="quick-chip" data-mode="surplus" data-sample='{"mode":"surplus","name":"Aashirvaad Sharbati Atta 10kg","category":"Grocery & Staples","brand":"ITC / Aashirvaad","qty":"40","unit":"bags","origPrice":"480","sellPrice":"410","desc":"Fresh sealed 10kg consumer packs. Surplus from corporate Diwali booking cancellation. Safe dry storage."}'>+ Atta 10kg</button>
+                        <button type="button" class="quick-chip" data-mode="surplus" data-sample='{"mode":"surplus","name":"Fortune Sunlite Sunflower Oil 1L","category":"Grocery & Staples","brand":"Adani Wilmar","qty":"120","unit":"packets","origPrice":"135","sellPrice":"118","desc":"Standard manufacturer cartons containing 10 pouches each. Exp 2027. Immediate pickup available."}'>+ Sunflower Oil 1L</button>
                     </div>
                 </div>
             </header>
+
+            <!-- Mode Toggle Pills -->
+            <asp:HiddenField ID="hfPostMode" runat="server" ClientIDMode="Static" Value="surplus" />
+            <div class="shop-toolbar" style="margin-bottom:1.5rem; padding:0.75rem 1rem; background:var(--paper); border:1px solid var(--line); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font:600 11px var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-right:6px;">Listing Mode:</span>
+                    <button type="button" id="btnModeNeed" class="filter-tab-pill" data-mode="need">Post a Need (Low Stock)</button>
+                    <button type="button" id="btnModeSurplus" class="filter-tab-pill is-active" data-mode="surplus">Post Surplus Stock</button>
+                </div>
+                <span id="modeHintText" style="font:12px var(--mono); color:var(--muted);">Listing surplus inventory for nearby shops</span>
+            </div>
 
             <!-- Validation Error Alert Message -->
             <asp:Label ID="lblError" runat="server" CssClass="alert-banner" style="display:block; color:#dc2626; background:#fee2e2; border:1px solid #fca5a5; padding:10px 14px; border-radius:8px; margin-bottom:1.5rem; font-weight:600; font-size:13.5px;" Visible="false"></asp:Label>
@@ -90,6 +101,7 @@
                             <div class="shop-form-group">
                                 <label class="shop-label" for="ddlCategory">Category <span class="req">*</span></label>
                                 <asp:DropDownList ID="ddlCategory" runat="server" ClientIDMode="Static" CssClass="shop-select" style="width:100%;">
+                                    <asp:ListItem Value="Packaging / Caps" Text="Packaging / Caps"></asp:ListItem>
                                     <asp:ListItem Value="Grocery & Staples" Text="Grocery &amp; Staples"></asp:ListItem>
                                     <asp:ListItem Value="Beverages" Text="Beverages &amp; Drinks"></asp:ListItem>
                                     <asp:ListItem Value="Household & Cleaning" Text="Household &amp; Cleaning"></asp:ListItem>
@@ -99,20 +111,68 @@
                                 </asp:DropDownList>
                             </div>
 
-                            <div class="shop-form-group">
+                            <div class="shop-form-group" id="grpBrand">
                                 <label class="shop-label" for="txtBrand">Brand / Manufacturer <span class="req">*</span></label>
                                 <asp:TextBox ID="txtBrand" runat="server" ClientIDMode="Static" CssClass="shop-input" placeholder="e.g. ITC, Tata, Adani, Nestle"></asp:TextBox>
                             </div>
+
+                            <div class="shop-form-group" id="grpNeedUnit" style="display:none;">
+                                <label class="shop-label" for="ddlNeedUnit">Unit <span class="req">*</span></label>
+                                <asp:DropDownList ID="ddlNeedUnit" runat="server" ClientIDMode="Static" CssClass="shop-select" style="width:100%;">
+                                    <asp:ListItem Value="pieces" Text="Pieces / Caps"></asp:ListItem>
+                                    <asp:ListItem Value="boxes" Text="Boxes"></asp:ListItem>
+                                    <asp:ListItem Value="kg" Text="Kg"></asp:ListItem>
+                                    <asp:ListItem Value="liters" Text="Liters"></asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
                         </div>
 
-                        <div class="shop-form-group">
+                        <div class="shop-form-group" id="grpSurplusDesc">
                             <label class="shop-label" for="txtDescription">Product Description &amp; Condition</label>
                             <asp:TextBox ID="txtDescription" runat="server" ClientIDMode="Static" TextMode="MultiLine" CssClass="shop-textarea" placeholder="Describe packaging condition, batch details, reason for surplus, storage conditions..."></asp:TextBox>
                         </div>
                     </div>
 
-                    <!-- Section 2: Quantity & Pricing Details -->
-                    <div class="shop-form-card">
+                    <!-- Section 2A: Need Request Details (Shown in Need Mode) -->
+                    <div class="shop-form-card" id="needFieldsSection" style="display:none;">
+                        <h2 class="shop-form-section-title">2. Low-Stock Need Details</h2>
+                        <p class="shop-form-section-desc">Specify how many units remain in your shop and how many you need from a nearby supplier.</p>
+
+                        <div class="shop-form-grid-2">
+                            <div class="shop-form-group">
+                                <label class="shop-label" for="txtRemainingQty">Current Remaining Qty <span class="req">*</span></label>
+                                <asp:TextBox ID="txtRemainingQty" runat="server" ClientIDMode="Static" TextMode="Number" CssClass="shop-input" min="0" placeholder="e.g. 5"></asp:TextBox>
+                            </div>
+
+                            <div class="shop-form-group">
+                                <label class="shop-label" for="txtNeededQty">Needed Qty <span class="req">*</span></label>
+                                <asp:TextBox ID="txtNeededQty" runat="server" ClientIDMode="Static" TextMode="Number" CssClass="shop-input" min="1" placeholder="e.g. 15"></asp:TextBox>
+                            </div>
+                        </div>
+
+                        <div class="shop-form-grid-2">
+                            <div class="shop-form-group">
+                                <label class="shop-label" for="ddlUrgency">Urgency <span class="req">*</span></label>
+                                <asp:DropDownList ID="ddlUrgency" runat="server" ClientIDMode="Static" CssClass="shop-select" style="width:100%;">
+                                    <asp:ListItem Value="Urgent" Text="Urgent (Same-day restock)"></asp:ListItem>
+                                    <asp:ListItem Value="Standard" Text="Standard (Within 2-3 days)"></asp:ListItem>
+                                </asp:DropDownList>
+                            </div>
+
+                            <div class="shop-form-group">
+                                <label class="shop-label" for="txtTargetPrice">Target Price per Unit (&#8377;) <span class="shop-label-hint">(Optional)</span></label>
+                                <asp:TextBox ID="txtTargetPrice" runat="server" ClientIDMode="Static" TextMode="Number" step="0.01" CssClass="shop-input" min="0" placeholder="e.g. 2.50"></asp:TextBox>
+                            </div>
+                        </div>
+
+                        <div class="shop-form-group">
+                            <label class="shop-label" for="txtNeedNotes">Notes for Supplying Shopkeeper</label>
+                            <asp:TextBox ID="txtNeedNotes" runat="server" ClientIDMode="Static" TextMode="MultiLine" CssClass="shop-textarea" style="min-height:80px;" placeholder="e.g. Only 5 caps left on the counter. Can pick up within 2 hours if nearby."></asp:TextBox>
+                        </div>
+                    </div>
+
+                    <!-- Section 2B: Surplus Quantity & Pricing Details (Shown in Surplus Mode) -->
+                    <div class="shop-form-card" id="surplusFieldsSection">
                         <h2 class="shop-form-section-title">2. Inventory Quantity &amp; Pricing</h2>
                         <p class="shop-form-section-desc">Competitive pricing helps move surplus stock within 3-5 days across Bengaluru stores.</p>
 
@@ -173,7 +233,7 @@
                     </div>
 
                     <!-- Section 3: Logistics & Pickup -->
-                    <div class="shop-form-card">
+                    <div class="shop-form-card" id="logisticsSection">
                         <h2 class="shop-form-section-title">3. Logistics &amp; Handover Location</h2>
                         <p class="shop-form-section-desc">Specify where buyer stores can send their tempo or pickup staff to collect the goods.</p>
 
@@ -231,8 +291,8 @@
                         <div class="shop-stock-card" style="box-shadow:none; border:1px solid var(--line);">
                             <div class="shop-stock-card-media" style="height:140px;">
                                 <img id="previewCardImg" src="<%= ResolveUrl("~/logo-clean.png") %>" alt="Stock item" style="max-height:80px; object-fit:contain; opacity:0.65;" />
-                                <span class="shop-stock-card-tag">NEW LISTING</span>
-                                <span class="badge-pill status-active shop-stock-card-status"><span class="badge-dot"></span> Available</span>
+                                <span id="previewCardTag" class="shop-stock-card-tag">NEW LISTING</span>
+                                <span id="previewCardStatus" class="badge-pill status-active shop-stock-card-status"><span class="badge-dot"></span> SURPLUS</span>
                             </div>
                             <div class="shop-stock-card-body">
                                 <span id="previewCardCategory" class="shop-stock-card-category">Grocery &amp; Staples</span>
@@ -246,7 +306,7 @@
                                         <strong id="previewCardPrice">&#8377;--</strong>
                                         <del id="previewCardOriginal" style="display:none;">&#8377;--</del>
                                     </div>
-                                    <span class="btn-shop btn-shop-outline btn-shop-sm" style="pointer-events:none;">Request &rarr;</span>
+                                    <span id="previewCardAction" class="btn-shop btn-shop-outline btn-shop-sm" style="pointer-events:none;">Request &rarr;</span>
                                 </div>
                             </div>
                         </div>
@@ -291,4 +351,137 @@
     </div>
 
     <script src="<%= ResolveUrl("~/Scripts/shop.js") %>"></script>
+    <script>
+        (function () {
+            var hfMode = document.getElementById('hfPostMode');
+            var btnNeed = document.getElementById('btnModeNeed');
+            var btnSurplus = document.getElementById('btnModeSurplus');
+            var modeHint = document.getElementById('modeHintText');
+            var needSection = document.getElementById('needFieldsSection');
+            var surplusSection = document.getElementById('surplusFieldsSection');
+            var logisticsSection = document.getElementById('logisticsSection');
+            var grpBrand = document.getElementById('grpBrand');
+            var grpNeedUnit = document.getElementById('grpNeedUnit');
+            var grpSurplusDesc = document.getElementById('grpSurplusDesc');
+            var btnSubmit = document.getElementById('btnSubmit');
+            var pageTitle = document.querySelector('.shop-page-title');
+            var pageSubtitle = document.querySelector('.shop-page-subtitle');
+
+            var nameInput = document.getElementById('txtProductName');
+            var catSelect = document.getElementById('ddlCategory');
+            var remInput = document.getElementById('txtRemainingQty');
+            var neededInput = document.getElementById('txtNeededQty');
+            var needUnitSelect = document.getElementById('ddlNeedUnit');
+            var urgencySelect = document.getElementById('ddlUrgency');
+            var targetPriceInput = document.getElementById('txtTargetPrice');
+            var needNotesInput = document.getElementById('txtNeedNotes');
+
+            var pTag = document.getElementById('previewCardTag');
+            var pStatus = document.getElementById('previewCardStatus');
+            var pQty = document.getElementById('previewCardQty');
+            var pPrice = document.getElementById('previewCardPrice');
+            var pOrig = document.getElementById('previewCardOriginal');
+            var pAction = document.getElementById('previewCardAction');
+            var pName = document.getElementById('previewCardName');
+            var pCat = document.getElementById('previewCardCategory');
+
+            function updateNeedPreview() {
+                if (!hfMode || hfMode.value !== 'need') return;
+                if (pName && nameInput) pName.textContent = nameInput.value.trim() || 'Item Needed';
+                if (pCat && catSelect) pCat.textContent = catSelect.options[catSelect.selectedIndex]?.text || 'Packaging / Caps';
+                var rem = remInput && remInput.value !== '' ? remInput.value : '5';
+                var need = neededInput && neededInput.value !== '' ? neededInput.value : '15';
+                var unit = needUnitSelect ? needUnitSelect.value : 'pieces';
+                if (pQty) pQty.textContent = rem + ' left \u2022 Needs ' + need + ' ' + unit;
+
+                var tPrice = targetPriceInput ? parseFloat(targetPriceInput.value) : 0;
+                if (pPrice) pPrice.textContent = tPrice > 0 ? '\u20B9' + tPrice + '/unit' : 'Open Quote';
+                if (pOrig) pOrig.style.display = 'none';
+            }
+
+            function setMode(mode) {
+                var isNeed = mode === 'need';
+                if (hfMode) hfMode.value = isNeed ? 'need' : 'surplus';
+                if (btnNeed) btnNeed.classList.toggle('is-active', isNeed);
+                if (btnSurplus) btnSurplus.classList.toggle('is-active', !isNeed);
+
+                if (needSection) needSection.style.display = isNeed ? 'block' : 'none';
+                if (surplusSection) surplusSection.style.display = isNeed ? 'none' : 'block';
+                if (logisticsSection) logisticsSection.style.display = isNeed ? 'none' : 'block';
+                if (grpBrand) grpBrand.style.display = isNeed ? 'none' : 'flex';
+                if (grpNeedUnit) grpNeedUnit.style.display = isNeed ? 'flex' : 'none';
+                if (grpSurplusDesc) grpSurplusDesc.style.display = isNeed ? 'none' : 'flex';
+
+                if (modeHint) {
+                    modeHint.textContent = isNeed
+                        ? 'Requesting urgent stock from nearby shops with surplus'
+                        : 'Listing surplus inventory for nearby shops';
+                }
+
+                if (pageTitle && !window.location.search.includes('edit=')) {
+                    pageTitle.textContent = isNeed ? 'Request Urgent Supply' : 'List Surplus Inventory';
+                }
+                if (pageSubtitle && !window.location.search.includes('edit=')) {
+                    pageSubtitle.textContent = isNeed
+                        ? 'Running low on stock? Post a Need Request so nearby shopkeepers with surplus can accept and fulfill it.'
+                        : 'Publish items your store wants to liquidate or exchange with nearby independent shops. Fast pickup, zero wholesale delays.';
+                }
+                if (btnSubmit && !window.location.search.includes('edit=')) {
+                    btnSubmit.value = isNeed ? 'Publish Need Request \u2192' : 'Publish Stock Listing \u2192';
+                }
+
+                if (pTag) pTag.textContent = isNeed ? 'NEED REQUEST' : 'NEW LISTING';
+                if (pStatus) {
+                    pStatus.classList.toggle('status-pending', isNeed);
+                    pStatus.classList.toggle('status-active', !isNeed);
+                    pStatus.innerHTML = '<span class="badge-dot"></span> ' + (isNeed ? 'NEEDED' : 'SURPLUS');
+                }
+                if (pAction) {
+                    pAction.textContent = isNeed ? 'Accept & Supply \u2192' : 'Request \u2192';
+                }
+
+                if (isNeed) {
+                    updateNeedPreview();
+                } else if (nameInput) {
+                    nameInput.dispatchEvent(new Event('input'));
+                }
+            }
+
+            if (btnNeed) btnNeed.addEventListener('click', function () { setMode('need'); });
+            if (btnSurplus) btnSurplus.addEventListener('click', function () { setMode('surplus'); });
+
+            [nameInput, catSelect, remInput, neededInput, needUnitSelect, targetPriceInput].forEach(function (el) {
+                if (el) {
+                    el.addEventListener('input', updateNeedPreview);
+                    el.addEventListener('change', updateNeedPreview);
+                }
+            });
+
+            document.querySelectorAll('.quick-chip').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    var data = JSON.parse(this.getAttribute('data-sample') || '{}');
+                    if (data.mode === 'need') {
+                        setMode('need');
+                        if (nameInput && data.name) nameInput.value = data.name;
+                        if (catSelect && data.category) catSelect.value = data.category;
+                        if (remInput && data.remaining) remInput.value = data.remaining;
+                        if (neededInput && data.needed) neededInput.value = data.needed;
+                        if (needUnitSelect && data.unit) needUnitSelect.value = data.unit;
+                        if (urgencySelect && data.urgency) urgencySelect.value = data.urgency;
+                        if (targetPriceInput && data.targetPrice) targetPriceInput.value = data.targetPrice;
+                        if (needNotesInput && data.notes) needNotesInput.value = data.notes;
+                        updateNeedPreview();
+                    } else if (data.mode === 'surplus') {
+                        setMode('surplus');
+                    }
+                });
+            });
+
+            var initialMode = (hfMode && hfMode.value === 'need') ? 'need' : 'surplus';
+            var params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'need') initialMode = 'need';
+            if (params.get('mode') === 'surplus') initialMode = 'surplus';
+            setMode(initialMode);
+        })();
+    </script>
 </asp:Content>

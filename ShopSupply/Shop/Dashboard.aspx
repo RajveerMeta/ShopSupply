@@ -995,17 +995,36 @@
                     <p class="dash-page-subtitle">Here is what is moving in your store today across surplus inventory, buyer trade requests, and local exchange activity.</p>
                 </div>
                 <div class="dash-header-actions">
-                    <a href="BrowseStock.aspx" class="dash-btn dash-btn-outline">
+                    <a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx") %>" class="dash-btn dash-btn-outline">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path><path d="M22 7a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2"></path></svg>
                         <span>Browse Network</span>
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
-                    <a href="PostStock.aspx" class="dash-btn dash-btn-primary">
+                    <a href="PostStock.aspx?mode=need" class="dash-btn dash-btn-outline">
+                        <span>+ Post Low-Stock Need</span>
+                    </a>
+                    <a href="PostStock.aspx?mode=surplus" class="dash-btn dash-btn-primary">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path><line x1="12" y1="8" x2="12" y2="4"></line><line x1="10" y1="6" x2="14" y2="6"></line></svg>
                         <span>Post Surplus Stock</span>
                     </a>
                 </div>
             </header>
+
+            <!-- Low-Stock Alert Strip -->
+            <div class="shop-card" style="margin-bottom:24px; background:var(--status-pending-bg, #fff8e1); border:1px solid var(--status-pending-border, #ffe082); box-shadow:none;">
+                <div class="shop-card-body" style="padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <span class="badge-pill status-pending"><span class="badge-dot"></span> LOW STOCK ALERT</span>
+                        <span style="font:700 14px var(--display, Manrope, sans-serif); color:var(--ink);">
+                            28mm Bottle Caps &mdash; 5 left
+                        </span>
+                        <span style="font:12.5px var(--mono, 'DM Mono', monospace); color:var(--status-pending-text, #b06000);">
+                            Running low? Request 15+ units from nearby shops with surplus.
+                        </span>
+                    </div>
+                    <a href="PostStock.aspx?mode=need" class="btn-shop btn-shop-primary btn-shop-sm">Post Need &rarr;</a>
+                </div>
+            </div>
 
             <!-- 2. Statistics / KPI Metric Cards Row -->
             <section class="dash-stats-grid" aria-label="Key Performance Indicators">
@@ -1338,6 +1357,55 @@
 
                 <!-- RIGHT COLUMN (35%) -->
                 <div class="dash-column-right">
+
+                    <!-- Nearby Shopkeeper Needs Card -->
+                    <div class="dash-card" style="margin-bottom:24px;">
+                        <div class="dash-card-header">
+                            <h3 class="dash-card-title">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                <span>Nearby Shopkeeper Needs</span>
+                            </h3>
+                            <span class="badge-pill status-pending" style="font-size:10px;">3 Open</span>
+                        </div>
+                        <div class="dash-card-body" style="display:flex; flex-direction:column; gap:12px;">
+                            <div style="padding:12px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                                    <strong style="font-size:13.5px; color:var(--ink);">28mm Bottle Caps</strong>
+                                    <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">NEEDED</span>
+                                </div>
+                                <div style="font:11.5px var(--mono); color:var(--muted); margin-bottom:8px;">
+                                    Shop A (Indiranagar &bull; 1.2 km) &bull; <strong style="color:var(--orange-dark);">5 left &bull; Needs 15 Caps</strong>
+                                </div>
+                                <a href="Requests.aspx?mode=fulfill&item=caps" class="btn-shop btn-shop-primary btn-shop-sm" style="width:100%; justify-content:center;">Accept &amp; Supply &rarr;</a>
+                            </div>
+
+                            <div style="padding:12px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                                    <strong style="font-size:13.5px; color:var(--ink);">500ml PET Bottles</strong>
+                                    <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">NEEDED</span>
+                                </div>
+                                <div style="font:11.5px var(--mono); color:var(--muted); margin-bottom:8px;">
+                                    FreshJuice Corner (HSR &bull; 3.4 km) &bull; <strong style="color:var(--orange-dark);">12 left &bull; Needs 50 Units</strong>
+                                </div>
+                                <a href="Requests.aspx?mode=fulfill&item=bottles" class="btn-shop btn-shop-outline btn-shop-sm" style="width:100%; justify-content:center;">Accept &amp; Supply &rarr;</a>
+                            </div>
+
+                            <div style="padding:12px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                                    <strong style="font-size:13.5px; color:var(--ink);">Roasted Coffee Beans</strong>
+                                    <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">NEEDED</span>
+                                </div>
+                                <div style="font:11.5px var(--mono); color:var(--muted); margin-bottom:8px;">
+                                    Daily Brew Shop (0.9 km) &bull; <strong style="color:var(--orange-dark);">2 kg left &bull; Needs 15 kg</strong>
+                                </div>
+                                <a href="Requests.aspx?mode=fulfill&item=coffee" class="btn-shop btn-shop-outline btn-shop-sm" style="width:100%; justify-content:center;">Accept &amp; Supply &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
                     
                     <!-- Section D: Quick Actions Stack -->
                     <div class="dash-card">

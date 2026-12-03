@@ -95,6 +95,34 @@
                 </div>
             </div>
 
+            <!-- B2B Network Stats -->
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:2rem;">
+                <div class="shop-card" style="box-shadow:none;">
+                    <div class="shop-card-body" style="padding:1.15rem 1.25rem;">
+                        <span style="font:600 10.5px var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.06em;">Connected Partner Shops</span>
+                        <div style="font:800 28px var(--display); color:var(--ink); margin-top:4px;">19</div>
+                    </div>
+                </div>
+                <div class="shop-card" style="box-shadow:none;">
+                    <div class="shop-card-body" style="padding:1.15rem 1.25rem;">
+                        <span style="font:600 10.5px var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.06em;">Needs Fulfilled</span>
+                        <div style="font:800 28px var(--display); color:var(--orange); margin-top:4px;">28</div>
+                    </div>
+                </div>
+                <div class="shop-card" style="box-shadow:none;">
+                    <div class="shop-card-body" style="padding:1.15rem 1.25rem;">
+                        <span style="font:600 10.5px var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.06em;">Surplus Shared</span>
+                        <div style="font:800 28px var(--display); color:var(--ink); margin-top:4px;">42</div>
+                    </div>
+                </div>
+                <div class="shop-card" style="box-shadow:none;">
+                    <div class="shop-card-body" style="padding:1.15rem 1.25rem;">
+                        <span style="font:600 10.5px var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.06em;">Fulfillment Rate</span>
+                        <div style="font:800 28px var(--display); color:var(--status-active-text); margin-top:4px;">98.6%</div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Profile Information Form Layout -->
             <div class="shop-form-layout">
                 
@@ -196,6 +224,51 @@
                         <div class="shop-form-group">
                             <label class="shop-label" for="txtLandmark">Landmark &amp; Loading Access</label>
                             <input type="text" id="txtLandmark" class="shop-input" value="Opposite Indiranagar Metro Station (Pillar 128) &bull; Rear service lane entrance" readonly />
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Connected Partner Shops -->
+                    <div class="shop-card" style="box-shadow:none; margin-top:1.5rem;">
+                        <div class="shop-card-header">
+                            <h3 class="shop-card-title">Connected Partner Shops</h3>
+                            <span class="badge-pill status-active" style="font-size:10.5px;">19 Active Partners</span>
+                        </div>
+                        <div class="shop-card-body" style="display:flex; flex-direction:column; gap:12px;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px; background:var(--cream); border:1px solid var(--line); border-radius:var(--radius-sm);">
+                                <div>
+                                    <strong style="font-size:14px; color:var(--ink);">Kaveri Supermarket</strong>
+                                    <div style="font:11.5px var(--mono); color:var(--muted);">Jayanagar &bull; 5.4 km &bull; Packaging &amp; Grocery</div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="badge-pill status-active" style="font-size:10px;">Connected</span>
+                                    <a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>" class="btn-shop btn-shop-outline btn-shop-sm">View Needs</a>
+                                    <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="ShopSupply.showToast('Message sent to Kaveri Supermarket');">Message</button>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px; background:var(--cream); border:1px solid var(--line); border-radius:var(--radius-sm);">
+                                <div>
+                                    <strong style="font-size:14px; color:var(--ink);">Shop B Packaging</strong>
+                                    <div style="font:11.5px var(--mono); color:var(--muted);">Koramangala &bull; 1.2 km &bull; Caps &amp; Containers</div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="badge-pill status-active" style="font-size:10px;">Connected</span>
+                                    <a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>" class="btn-shop btn-shop-outline btn-shop-sm">View Needs</a>
+                                    <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="ShopSupply.showToast('Message sent to Shop B Packaging');">Message</button>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px; background:var(--cream); border:1px solid var(--line); border-radius:var(--radius-sm);">
+                                <div>
+                                    <strong style="font-size:14px; color:var(--ink);">Daily Brew Shop</strong>
+                                    <div style="font:11.5px var(--mono); color:var(--muted);">Indiranagar &bull; 0.9 km &bull; Beverages &amp; Cafe</div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="badge-pill status-active" style="font-size:10px;">Connected</span>
+                                    <a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>" class="btn-shop btn-shop-outline btn-shop-sm">View Needs</a>
+                                    <button type="button" class="btn-shop btn-shop-outline btn-shop-sm" onclick="ShopSupply.showToast('Message sent to Daily Brew Shop');">Message</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
