@@ -29,6 +29,8 @@ namespace ShopSupply.Pages {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtEmail;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvEmail;
+        protected global::System.Web.UI.WebControls.RegularExpressionValidator revEmail;
         
         /// <summary>
         /// lblPassword control.
@@ -47,6 +49,7 @@ namespace ShopSupply.Pages {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtPassword;
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvPassword;
         
         /// <summary>
         /// chkRemember control.
@@ -58,15 +61,6 @@ namespace ShopSupply.Pages {
         protected global::System.Web.UI.WebControls.CheckBox chkRemember;
         
         /// <summary>
-        /// lnkForgotPassword control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.HyperLink lnkForgotPassword;
-        
-        /// <summary>
         /// btnLogin control.
         /// </summary>
         /// <remarks>
@@ -74,8 +68,6 @@ namespace ShopSupply.Pages {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnLogin;
-        protected global::System.Web.UI.WebControls.Button btnDemoShop;
-        protected global::System.Web.UI.WebControls.Button btnDemoAdmin;
         
         /// <summary>
         /// lnkRegister control.

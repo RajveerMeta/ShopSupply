@@ -1,4 +1,5 @@
 <%@ Page Title="Stock Requests - ShopSupply" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Requests.aspx.cs" Inherits="ShopSupply.Shop.Requests" %>
+<%@ Register Src="~/Shop/ShopTopbar.ascx" TagPrefix="uc" TagName="ShopTopbar" %>
 
 <asp:Content ID="ContentHead" ContentPlaceHolderID="head" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/shop.css") %>" />
@@ -10,34 +11,7 @@
 <asp:Content ID="ContentMain" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <div class="shop-portal">
         
-        <!-- Shop Owner Secondary Command Topbar -->
-        <div class="shop-topbar">
-            <div class="shop-topbar-inner">
-                <div class="shop-identity">
-                    <div class="shop-avatar-badge" aria-hidden="true">GV</div>
-                    <div class="shop-identity-info">
-                        <h2>Green Valley Provisions <span class="badge-pill status-active" style="font-size:10px; padding:2px 8px;">Verified Supplier</span></h2>
-                        <p>#42 100ft Road, Indiranagar, Bengaluru &bull; GSTIN: 29AAAAA0000A1Z5</p>
-                    </div>
-                </div>
-                <div class="shop-topbar-actions">
-                    <a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx") %>" class="btn-shop btn-shop-outline btn-shop-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.2);">Browse More Needs &amp; Surplus &rarr;</a>
-                </div>
-            </div>
-            
-            <!-- Secondary Navigation Menu -->
-            <div class="shop-container">
-                <nav class="shop-subnav" aria-label="Shop Navigation">
-                    <a href="Dashboard.aspx">Dashboard</a>
-                    <a href="PostStock.aspx">Post Stock</a>
-                    <a href="MyStock.aspx">My Stock</a>
-                    <a href="Requests.aspx" class="is-active">Requests <span class="shop-subnav-badge">4</span></a>
-                    <a href="Notifications.aspx">Notifications <span class="shop-subnav-badge">3</span></a>
-                    <a href="Profile.aspx">My Profile</a>
-                    <a href="ShopSettings.aspx">Shop Settings</a>
-                </nav>
-            </div>
-        </div>
+        <uc:ShopTopbar ID="ShopTopbar1" runat="server" ActiveTab="Requests" ActionText="Browse More Needs &amp; Surplus &rarr;" ActionUrl="~/Pages/BrowseStock.aspx" IsActionPrimary="false" />
 
         <div class="shop-container">
             
@@ -56,8 +30,8 @@
                 <div class="shop-header-actions">
                     <!-- Dual Section Tabs -->
                     <div style="display:flex; background:var(--cream); padding:4px; border-radius:var(--radius-sm); border:1px solid var(--line);">
-                        <button type="button" id="tabIncoming" class="filter-tab-pill is-active" style="border:none;">Incoming Requests (4)</button>
-                        <button type="button" id="tabOutgoing" class="filter-tab-pill" style="border:none;">Outgoing Orders (3)</button>
+                        <button type="button" id="tabIncoming" class="filter-tab-pill is-active" style="border:none;">Incoming Requests (<%= incomingCount %>)</button>
+                        <button type="button" id="tabOutgoing" class="filter-tab-pill" style="border:none;">Outgoing Orders (<%= outgoingCount %>)</button>
                     </div>
                 </div>
             </header>
@@ -95,7 +69,7 @@
                     <div style="font:700 16px var(--display); color:var(--ink);">
                         Incoming Buyer Offers on Your Listed Surplus
                     </div>
-                    <span class="badge-pill status-pending" style="font-size:11px;">2 Pending Action</span>
+                    <span class="badge-pill status-pending" style="font-size:11px;"><%= incomingPendingCount %> Pending Action</span>
                 </div>
 
                 <div class="shop-card">
@@ -118,18 +92,18 @@
                             <Columns>
                                 <asp:TemplateField HeaderText="Request ID &bull; Received" HeaderStyle-Width="18%">
                                     <ItemTemplate>
-                                        <div style="font:700 13px var(--mono); color:var(--ink); margin-bottom:2px;"><%# Eval("RequestId") %></div>
-                                        <div style="font:11px var(--mono); color:var(--muted);"><%# Eval("DateReceived") %></div>
+                                        <div style="font:700 13px var(--mono); color:var(--ink); margin-bottom:2px;"><%# Eval("RequestCode") %></div>
+                                        <div style="font:11px var(--mono); color:var(--muted);"><%# Eval("CreatedAt", "{0:dd MMM yyyy}") %></div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
                                 <asp:TemplateField HeaderText="Product &bull; Quantity" HeaderStyle-Width="28%">
                                     <ItemTemplate>
                                         <div class="product-item-cell">
-                                            <div class="product-thumb"><%# Eval("ProductCode") %></div>
+                                            <div class="product-thumb"><%# Eval("ProductName").ToString().Trim().Length >= 3 ? Eval("ProductName").ToString().Trim().Substring(0, 3).ToUpper() : Eval("ProductName").ToString().ToUpper() %></div>
                                             <div class="product-meta-cell">
                                                 <strong><%# Eval("ProductName") %></strong>
-                                                <span><%# Eval("SKU") %> &bull; Qty: <%# Eval("RequestedQty") %></span>
+                                                <span><%# Eval("ProductCode") %> &bull; Qty: <%# Eval("RequestedQty") %> <%# Eval("Unit") %></span>
                                             </div>
                                         </div>
                                     </ItemTemplate>
@@ -139,7 +113,7 @@
                                     <ItemTemplate>
                                         <strong><%# Eval("RequesterName") %></strong>
                                         <div style="font:11.5px var(--mono); color:var(--muted); margin-top:2px;">
-                                            <span><%# Eval("RequesterLocation") %> &bull; <%# Eval("RequesterRating") %> &#9733;</span>
+                                            <span><%# Eval("RequesterCity") %> &bull; <%# Eval("RequesterRating") %> &#9733;</span>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -147,24 +121,24 @@
                                 <asp:TemplateField HeaderText="Proposed Value" HeaderStyle-Width="16%">
                                     <ItemTemplate>
                                         <div class="table-price">
-                                            <strong style="color:var(--ink);"><%# Eval("OfferedAmount") %></strong>
-                                            <span><%# Eval("UnitRate") %></span>
+                                            <strong style="color:var(--ink);">&#8377;<%# Eval("OfferedAmount") %></strong>
+                                            <span>&#8377;<%# Eval("UnitRate") %> / <%# Eval("Unit") %></span>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
                                 <asp:TemplateField HeaderText="Type" HeaderStyle-Width="13%">
                                     <ItemTemplate>
-                                        <span class='badge-pill status-<%# Eval("RequestTypeClass") %>' style="font-size:10px;">
-                                            <span class="badge-dot"></span> <%# Eval("RequestType") %>
+                                        <span class="badge-pill" data-status='<%# (Eval("StockStatus").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "need" : "surplus" %>' style="font-size:10px;">
+                                            <span class="badge-dot"></span> <%# (Eval("StockStatus").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "Need Fulfillment" : "Surplus Order" %>
                                         </span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
                                 <asp:TemplateField HeaderText="Status" HeaderStyle-Width="14%">
                                     <ItemTemplate>
-                                        <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                            <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                        <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
+                                            <span class="badge-dot"></span> <%# Eval("Status") %>
                                         </span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -172,11 +146,11 @@
                                 <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                     <ItemTemplate>
                                         <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap;">
-                                            <asp:LinkButton ID="lbAccept" runat="server" CommandName="AcceptReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "review" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Accept</asp:LinkButton>
-                                            <asp:LinkButton ID="lbDecline" runat="server" CommandName="DeclineReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "review" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Decline</asp:LinkButton>
-                                            <asp:LinkButton ID="lbDispatch" runat="server" CommandName="DispatchReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "accepted" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Mark Dispatched</asp:LinkButton>
-                                            <asp:LinkButton ID="lbComplete" runat="server" CommandName="CompleteReq" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("ActionType").ToString() == "dispatched" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Mark Completed</asp:LinkButton>
-                                            <a href='<%# "RequestDetails.aspx?id=" + Eval("RequestId") %>' class="btn-shop btn-shop-outline btn-shop-sm">Review &rarr;</a>
+                                            <asp:LinkButton ID="lbAccept" runat="server" CommandName="AcceptReq" CommandArgument='<%# Eval("RequestCode") %>' Visible='<%# Eval("Status").ToString().ToLower() == "pending" || Eval("Status").ToString().ToLower() == "" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Accept</asp:LinkButton>
+                                            <asp:LinkButton ID="lbDecline" runat="server" CommandName="DeclineReq" CommandArgument='<%# Eval("RequestCode") %>' Visible='<%# Eval("Status").ToString().ToLower() == "pending" || Eval("Status").ToString().ToLower() == "" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Decline</asp:LinkButton>
+                                            <asp:LinkButton ID="lbDispatch" runat="server" CommandName="DispatchReq" CommandArgument='<%# Eval("RequestCode") %>' Visible='<%# Eval("Status").ToString().ToLower() == "accepted" || Eval("Status").ToString().ToLower() == "approved" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Mark Dispatched</asp:LinkButton>
+                                            <asp:LinkButton ID="lbComplete" runat="server" CommandName="CompleteReq" CommandArgument='<%# Eval("RequestCode") %>' Visible='<%# Eval("Status").ToString().ToLower() == "dispatched" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Mark Completed</asp:LinkButton>
+                                            <a href='<%# "RequestDetails.aspx?id=" + Eval("RequestCode") %>' class="btn-shop btn-shop-outline btn-shop-sm">Review &rarr;</a>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -194,7 +168,7 @@
                     <div style="font:700 16px var(--display); color:var(--ink);">
                         Outgoing Purchase Proposals You Sent to Other Stores
                     </div>
-                    <span class="badge-pill status-active" style="font-size:11px;">1 Ready For Pickup</span>
+                    <span class="badge-pill status-active" style="font-size:11px;"><%= outgoingReadyCount %> Ready For Pickup</span>
                 </div>
 
                 <div class="shop-card">
@@ -216,18 +190,18 @@
                             <Columns>
                                 <asp:TemplateField HeaderText="Order ID &bull; Sent Date" HeaderStyle-Width="18%">
                                     <ItemTemplate>
-                                        <div style="font:700 13px var(--mono); color:var(--ink); margin-bottom:2px;"><%# Eval("OrderId") %></div>
-                                        <div style="font:11px var(--mono); color:var(--muted);"><%# Eval("DateSent") %></div>
+                                        <div style="font:700 13px var(--mono); color:var(--ink); margin-bottom:2px;"><%# Eval("RequestCode") %></div>
+                                        <div style="font:11px var(--mono); color:var(--muted);"><%# Eval("CreatedAt", "{0:dd MMM yyyy}") %></div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
                                 <asp:TemplateField HeaderText="Product &bull; Quantity" HeaderStyle-Width="28%">
                                     <ItemTemplate>
                                         <div class="product-item-cell">
-                                            <div class="product-thumb"><%# Eval("ProductCode") %></div>
+                                            <div class="product-thumb"><%# Eval("ProductName").ToString().Trim().Length >= 3 ? Eval("ProductName").ToString().Trim().Substring(0, 3).ToUpper() : Eval("ProductName").ToString().ToUpper() %></div>
                                             <div class="product-meta-cell">
                                                 <strong><%# Eval("ProductName") %></strong>
-                                                <span><%# Eval("SKU") %> &bull; Qty: <%# Eval("OrderedQty") %></span>
+                                                <span><%# Eval("ProductCode") %> &bull; Qty: <%# Eval("RequestedQty") %> <%# Eval("Unit") %></span>
                                             </div>
                                         </div>
                                     </ItemTemplate>
@@ -237,7 +211,7 @@
                                     <ItemTemplate>
                                         <strong><%# Eval("SellerName") %></strong>
                                         <div style="font:11.5px var(--mono); color:var(--muted); margin-top:2px;">
-                                            <span><%# Eval("SellerLocation") %> &bull; <%# Eval("SellerRating") %> &#9733;</span>
+                                            <span><%# Eval("SellerCity") %> &bull; <%# Eval("SellerRating") %> &#9733;</span>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -245,24 +219,24 @@
                                 <asp:TemplateField HeaderText="Total Bill" HeaderStyle-Width="16%">
                                     <ItemTemplate>
                                         <div class="table-price">
-                                            <strong style="color:var(--status-active-text);"><%# Eval("TotalBill") %></strong>
-                                            <span><%# Eval("UnitRate") %></span>
+                                            <strong style="color:var(--status-active-text);">&#8377;<%# Eval("OfferedAmount") %></strong>
+                                            <span>&#8377;<%# Eval("UnitRate") %> / <%# Eval("Unit") %></span>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
                                 <asp:TemplateField HeaderText="Type" HeaderStyle-Width="13%">
                                     <ItemTemplate>
-                                        <span class='badge-pill status-<%# Eval("OrderTypeClass") %>' style="font-size:10px;">
-                                            <span class="badge-dot"></span> <%# Eval("OrderType") %>
+                                        <span class="badge-pill" data-status='<%# (Eval("StockStatus").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "need" : "surplus" %>' style="font-size:10px;">
+                                            <span class="badge-dot"></span> <%# (Eval("StockStatus").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "Need Fulfillment" : "Surplus Order" %>
                                         </span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
 
                                 <asp:TemplateField HeaderText="Status" HeaderStyle-Width="15%">
                                     <ItemTemplate>
-                                        <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                            <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                        <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
+                                            <span class="badge-dot"></span> <%# Eval("Status") %>
                                         </span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -270,7 +244,7 @@
                                 <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                     <ItemTemplate>
                                         <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                            <a href='<%# "RequestDetails.aspx?id=" + Eval("OrderId") %>' class="btn-shop btn-shop-outline btn-shop-sm">Track &rarr;</a>
+                                            <a href='<%# "RequestDetails.aspx?id=" + Eval("RequestCode") %>' class="btn-shop btn-shop-outline btn-shop-sm">Track &rarr;</a>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>

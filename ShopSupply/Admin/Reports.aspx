@@ -25,7 +25,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx">Overview</a>
-                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx">Connections</a>
                     <a href="ManageListings.aspx">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx">Requests &amp; Orders</a>
@@ -55,24 +55,17 @@
             <div class="shop-toolbar">
                 <div class="shop-filter-group" style="width:100%; justify-content:space-between;">
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <select id="ddlReportRange" class="shop-select">
-                            <option value="7d">Last 7 Days</option>
-                            <option value="30d" selected>Last 30 Days</option>
-                            <option value="90d">Last 90 Days</option>
-                        </select>
-                        <select id="ddlReportArea" class="shop-select">
-                            <option value="">All Areas</option>
-                            <option value="Indiranagar">Indiranagar</option>
-                            <option value="Koramangala">Koramangala</option>
-                            <option value="HSR Layout">HSR Layout</option>
-                            <option value="Jayanagar">Jayanagar</option>
-                        </select>
-                        <select id="ddlReportCategory" class="shop-select">
-                            <option value="">All Categories</option>
-                            <option value="Packaging / Caps">Packaging / Caps</option>
-                            <option value="Beverages">Beverages</option>
-                            <option value="Grocery & Staples">Grocery &amp; Staples</option>
-                        </select>
+                        <asp:DropDownList ID="ddlReportRange" runat="server" CssClass="shop-select" AutoPostBack="True" OnSelectedIndexChanged="ddlFilter_SelectedIndexChanged">
+                            <asp:ListItem Value="7" Text="Last 7 Days" />
+                            <asp:ListItem Value="30" Text="Last 30 Days" Selected="True" />
+                            <asp:ListItem Value="90" Text="Last 90 Days" />
+                        </asp:DropDownList>
+                        <asp:DropDownList ID="ddlReportArea" runat="server" CssClass="shop-select" AutoPostBack="True" OnSelectedIndexChanged="ddlFilter_SelectedIndexChanged" AppendDataBoundItems="True">
+                            <asp:ListItem Value="" Text="All Areas" />
+                        </asp:DropDownList>
+                        <asp:DropDownList ID="ddlReportCategory" runat="server" CssClass="shop-select" AutoPostBack="True" OnSelectedIndexChanged="ddlFilter_SelectedIndexChanged" AppendDataBoundItems="True">
+                            <asp:ListItem Value="" Text="All Categories" />
+                        </asp:DropDownList>
                     </div>
                 </div>
             </div>
@@ -82,22 +75,22 @@
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.25rem;">
                         <span style="font:600 11px var(--mono); color:var(--muted); text-transform:uppercase;">Most Requested Low-Stock Items</span>
-                        <div style="font:800 20px var(--display); color:var(--ink); margin:8px 0 4px;">28mm Bottle Caps</div>
-                        <span style="font:12px var(--mono); color:var(--orange-dark);">142 Need Requests &bull; 98% Fulfilled</span>
+                        <div style="font:800 20px var(--display); color:var(--ink); margin:8px 0 4px;"><asp:Literal ID="litTopItemName" runat="server" Text="No Data" /></div>
+                        <span style="font:12px var(--mono); color:var(--orange-dark);"><asp:Literal ID="litTopItemMeta" runat="server" Text="0 Requests" /></span>
                     </div>
                 </div>
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.25rem;">
                         <span style="font:600 11px var(--mono); color:var(--muted); text-transform:uppercase;">Top Supplying Shopkeepers</span>
-                        <div style="font:800 20px var(--display); color:var(--ink); margin:8px 0 4px;">Shop B Packaging</div>
-                        <span style="font:12px var(--mono); color:var(--status-active-text);">68 Needs Fulfilled &bull; 4.9 &#9733;</span>
+                        <div style="font:800 20px var(--display); color:var(--ink); margin:8px 0 4px;"><asp:Literal ID="litTopShopName" runat="server" Text="No Data" /></div>
+                        <span style="font:12px var(--mono); color:var(--status-active-text);"><asp:Literal ID="litTopShopMeta" runat="server" Text="0 Fulfilled" /></span>
                     </div>
                 </div>
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.25rem;">
                         <span style="font:600 11px var(--mono); color:var(--muted); text-transform:uppercase;">Average Acceptance Time</span>
-                        <div style="font:800 20px var(--display); color:var(--status-active-text); margin:8px 0 4px;">14 Minutes</div>
-                        <span style="font:12px var(--mono); color:var(--muted);">Down from 22 mins last month</span>
+                        <div style="font:800 20px var(--display); color:var(--status-active-text); margin:8px 0 4px;"><asp:Literal ID="litAvgAcceptTime" runat="server" Text="0 Minutes" /></div>
+                        <span style="font:12px var(--mono); color:var(--muted);"><asp:Literal ID="litAvgAcceptSub" runat="server" Text="Based on accepted exchanges" /></span>
                     </div>
                 </div>
             </div>

@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Data;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -7,60 +7,65 @@ namespace ShopSupply.Admin
 {
     public partial class Categories : Page
     {
-        [Serializable]
-        public class CategoryItem
-        {
-            public string CatId { get; set; }
-            public string Name { get; set; }
-            public string DefaultUnit { get; set; }
-            public int Threshold { get; set; }
-            public int ListingCount { get; set; }
-            public bool IsActive { get; set; }
-        }
+        Admin_bl admin;
+        DataSet ds;
 
-        protected void Page_Init(object sender, EventArgs e)
+        void startconn()
         {
-            if (Session["UserId"] == null)
-            {
-                Session["UserId"] = "admin_01";
-                Session["ShopName"] = "ShopSupply Admin";
-                Session["OwnerName"] = "Platform Admin";
-            }
-            if (Session["Role"] == null)
-            {
-                Session["Role"] = "Admin";
-            }
+            admin = new Admin_bl();
+            admin.getcon();
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            if (Session["UserId"] == null || Session["Role"] == null || Session["Role"].ToString().Trim().ToLower() != "admin")
             {
-                BindCategories();
+                Response.Redirect("~/Pages/Login.aspx");
+                return;
             }
+
+            litPendingShopBadge.Text = GetPendingShopCount();
+            fillgrid();
         }
 
-        private List<CategoryItem> GetInitialCategories()
+        string GetPendingShopCount()
         {
-            return new List<CategoryItem>
-            {
-                new CategoryItem { CatId = "CAT-1", Name = "Packaging / Caps", DefaultUnit = "Pieces / Caps", Threshold = 5, ListingCount = 46, IsActive = true },
-                new CategoryItem { CatId = "CAT-2", Name = "Beverages", DefaultUnit = "Boxes", Threshold = 4, ListingCount = 62, IsActive = true },
-                new CategoryItem { CatId = "CAT-3", Name = "Grocery & Staples", DefaultUnit = "Kg", Threshold = 10, ListingCount = 94, IsActive = true },
-                new CategoryItem { CatId = "CAT-4", Name = "Household & Cleaning", DefaultUnit = "Liters", Threshold = 5, ListingCount = 28, IsActive = true }
-            };
+            startconn();
+            return admin.selectPendingShopCount().ToString();
         }
 
-        private void BindCategories()
+        void fillgrid()
         {
-            var list = ViewState["AdminCategories"] as List<CategoryItem>;
-            if (list == null)
-            {
-                list = GetInitialCategories();
-                ViewState["AdminCategories"] = list;
-            }
-            gvCategories.DataSource = list;
+            startconn();
+            ds = admin.selectAllCategories();
+            gvCategories.DataSource = ds;
             gvCategories.DataBind();
+        }
+
+        void filldata()
+        {
+            int catId = Convert.ToInt32(ViewState["id"]);
+            startconn();
+            ds = admin.selectCategoryById(catId);
+            if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+            {
+                txtCatName.Text = ds.Tables[0].Rows[0]["Name"].ToString();
+                string unit = ds.Tables[0].Rows[0]["DefaultUnit"].ToString();
+                if (ddlDefaultUnit.Items.FindByValue(unit) != null) ddlDefaultUnit.SelectedValue = unit;
+                txtThreshold.Text = ds.Tables[0].Rows[0]["Threshold"].ToString();
+                chkCatActive.Checked = Convert.ToBoolean(ds.Tables[0].Rows[0]["IsActive"]);
+                litFormTitle.Text = "Edit Category: " + ds.Tables[0].Rows[0]["Name"].ToString();
+            }
+        }
+
+        void clear()
+        {
+            txtCatName.Text = "";
+            txtThreshold.Text = "5";
+            chkCatActive.Checked = true;
+            hfEditCatId.Value = "";
+            ViewState["id"] = null;
+            litFormTitle.Text = "Add New Category";
         }
 
         protected void btnSaveCategory_Click(object sender, EventArgs e)
@@ -71,67 +76,42 @@ namespace ShopSupply.Admin
             int threshold;
             if (!int.TryParse(txtThreshold.Text.Trim(), out threshold) || threshold < 1) threshold = 5;
 
-            var list = ViewState["AdminCategories"] as List<CategoryItem> ?? GetInitialCategories();
-            string editId = hfEditCatId.Value;
-
-            if (!string.IsNullOrEmpty(editId))
+            startconn();
+            int editId = 0;
+            if (int.TryParse(hfEditCatId.Value, out editId) && editId > 0)
             {
-                var existing = list.Find(c => c.CatId == editId);
-                if (existing != null)
-                {
-                    existing.Name = name;
-                    existing.DefaultUnit = ddlDefaultUnit.SelectedValue;
-                    existing.Threshold = threshold;
-                    existing.IsActive = chkCatActive.Checked;
-                    lblCatStatus.Text = "Category '" + name + "' updated.";
-                }
-                hfEditCatId.Value = "";
-                litFormTitle.Text = "Add New Category";
+                admin.updateCategory(editId, name, ddlDefaultUnit.SelectedValue, threshold, chkCatActive.Checked);
+                lblCatStatus.Text = "Category '" + Server.HtmlEncode(name) + "' updated.";
             }
             else
             {
-                list.Add(new CategoryItem
-                {
-                    CatId = "CAT-" + (list.Count + 1),
-                    Name = name,
-                    DefaultUnit = ddlDefaultUnit.SelectedValue,
-                    Threshold = threshold,
-                    ListingCount = 0,
-                    IsActive = chkCatActive.Checked
-                });
-                lblCatStatus.Text = "Category '" + name + "' added.";
+                admin.insertCategory(name, ddlDefaultUnit.SelectedValue, threshold, chkCatActive.Checked);
+                lblCatStatus.Text = "Category '" + Server.HtmlEncode(name) + "' added.";
             }
 
-            txtCatName.Text = "";
-            txtThreshold.Text = "5";
             lblCatStatus.Visible = true;
-            ViewState["AdminCategories"] = list;
-            BindCategories();
+            clear();
+            fillgrid();
         }
 
         protected void gvCategories_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            string id = e.CommandArgument != null ? e.CommandArgument.ToString() : "";
-            var list = ViewState["AdminCategories"] as List<CategoryItem> ?? GetInitialCategories();
-            var item = list.Find(c => c.CatId == id);
-            if (item == null) return;
+            int id = 0;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out id) || id <= 0) return;
 
             if (e.CommandName == "EditCat")
             {
-                hfEditCatId.Value = item.CatId;
-                txtCatName.Text = item.Name;
-                if (ddlDefaultUnit.Items.FindByValue(item.DefaultUnit) != null) ddlDefaultUnit.SelectedValue = item.DefaultUnit;
-                txtThreshold.Text = item.Threshold.ToString();
-                chkCatActive.Checked = item.IsActive;
-                litFormTitle.Text = "Edit Category: " + item.Name;
+                ViewState["id"] = id;
+                hfEditCatId.Value = id.ToString();
+                filldata();
             }
             else if (e.CommandName == "ToggleCat")
             {
-                item.IsActive = !item.IsActive;
-                lblCatStatus.Text = item.Name + " is now " + (item.IsActive ? "Active" : "Paused") + ".";
+                startconn();
+                admin.toggleCategory(id);
+                lblCatStatus.Text = "Category #" + id + " status toggled.";
                 lblCatStatus.Visible = true;
-                ViewState["AdminCategories"] = list;
-                BindCategories();
+                fillgrid();
             }
         }
     }

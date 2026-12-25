@@ -25,7 +25,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx">Overview</a>
-                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx">Connections</a>
                     <a href="ManageListings.aspx" class="is-active">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx">Requests &amp; Orders</a>
@@ -71,7 +71,6 @@
                         AutoGenerateColumns="False"
                         CssClass="shop-gridview shop-table"
                         GridLines="None"
-                        OnRowDataBound="gvListings_RowDataBound"
                         OnRowCommand="gvListings_RowCommand">
                         <HeaderStyle CssClass="gridview-header" />
                         <RowStyle CssClass="gridview-row" />
@@ -79,48 +78,48 @@
                         <Columns>
                             <asp:TemplateField HeaderText="Item &amp; Category">
                                 <ItemTemplate>
-                                    <div class="product-meta-cell">
-                                        <strong><%# Eval("ItemName") %></strong>
-                                        <span><%# Eval("Category") %> &bull; <%# Eval("ListingId") %></span>
+                                    <div class="product-meta-cell row-meta" data-type='<%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "need" : "surplus" %>' data-state='<%# (Eval("Status").ToString().ToLower() == "flagged" || Eval("Status").ToString().ToLower() == "removed" || Eval("Status").ToString().ToLower() == "expired") ? Eval("Status").ToString().ToLower() : "active" %>'>
+                                        <strong><%# Eval("ProductName") %></strong>
+                                        <span><%# Eval("Category") %> &bull; <%# Eval("ProductCode") %></span>
                                     </div>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Post Type">
                                 <ItemTemplate>
-                                    <span class='badge-pill status-<%# Eval("PostTypeClass") %>'>
-                                        <span class="badge-dot"></span> <%# Eval("PostType") %>
+                                    <span class="badge-pill" data-status='<%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "need" : "surplus" %>'>
+                                        <span class="badge-dot"></span> <%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "NEED" : "SURPLUS" %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Posting Shop">
                                 <ItemTemplate>
                                     <strong><%# Eval("ShopName") %></strong>
-                                    <div style="font:11.5px var(--mono); color:var(--muted);"><%# Eval("Area") %></div>
+                                    <div style="font:11.5px var(--mono); color:var(--muted);"><%# Eval("City") %></div>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Quantity">
                                 <ItemTemplate>
-                                    <strong style="font:700 12.5px var(--mono);"><%# Eval("QtyDisplay") %></strong>
+                                    <strong style="font:700 12.5px var(--mono);"><%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? ("Needs " + Eval("Quantity") + " " + Eval("Unit")) : (Eval("Quantity") + " " + Eval("Unit") + " available") %></strong>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Posted Date">
                                 <ItemTemplate>
-                                    <span style="font:12px var(--mono); color:var(--muted);"><%# Eval("PostedDate") %></span>
+                                    <span style="font:12px var(--mono); color:var(--muted);"><%# Eval("DateListed", "{0:dd MMM yyyy}") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Status">
                                 <ItemTemplate>
-                                    <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                        <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                    <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
+                                        <span class="badge-dot"></span> <%# Eval("Status") %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                 <ItemTemplate>
                                     <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                        <asp:LinkButton ID="lbFlag" runat="server" CommandName="FlagItem" CommandArgument='<%# Eval("ListingId") %>' Visible='<%# Eval("ModerationState").ToString() == "active" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Flag</asp:LinkButton>
-                                        <asp:LinkButton ID="lbRemove" runat="server" CommandName="RemoveItem" CommandArgument='<%# Eval("ListingId") %>' Visible='<%# Eval("ModerationState").ToString() != "removed" %>' CssClass="btn-shop btn-shop-danger btn-shop-sm">Remove</asp:LinkButton>
-                                        <asp:LinkButton ID="lbRestore" runat="server" CommandName="RestoreItem" CommandArgument='<%# Eval("ListingId") %>' Visible='<%# Eval("ModerationState").ToString() != "active" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Restore</asp:LinkButton>
+                                        <asp:LinkButton ID="lbFlag" runat="server" CommandName="FlagItem" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("Status").ToString().ToLower() != "flagged" && Eval("Status").ToString().ToLower() != "removed" && Eval("Status").ToString().ToLower() != "expired" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Flag</asp:LinkButton>
+                                        <asp:LinkButton ID="lbRemove" runat="server" CommandName="RemoveItem" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("Status").ToString().ToLower() != "removed" %>' CssClass="btn-shop btn-shop-danger btn-shop-sm">Remove</asp:LinkButton>
+                                        <asp:LinkButton ID="lbRestore" runat="server" CommandName="RestoreItem" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("Status").ToString().ToLower() == "flagged" || Eval("Status").ToString().ToLower() == "removed" || Eval("Status").ToString().ToLower() == "expired" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Restore</asp:LinkButton>
                                     </div>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -142,9 +141,10 @@
             function applyFilter() {
                 var q = (search ? search.value : '').trim().toLowerCase();
                 rows.forEach(function (row) {
-                    if (!row.hasAttribute('data-type')) return;
-                    var t = row.getAttribute('data-type');
-                    var st = row.getAttribute('data-state');
+                    var meta = row.querySelector('.row-meta');
+                    if (!meta) return;
+                    var t = meta.getAttribute('data-type');
+                    var st = meta.getAttribute('data-state');
                     var text = row.textContent.toLowerCase();
                     var matchTab = activeFilter === 'all'
                         || (activeFilter === 'need' && t === 'need')

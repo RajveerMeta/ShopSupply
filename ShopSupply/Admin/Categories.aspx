@@ -29,7 +29,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx">Overview</a>
-                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx">Connections</a>
                     <a href="ManageListings.aspx">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx">Requests &amp; Orders</a>
@@ -109,8 +109,8 @@
                             <Columns>
                                 <asp:TemplateField HeaderText="Category">
                                     <ItemTemplate>
-                                        <strong><%# Eval("Name") %></strong>
-                                        <div style="font:11.5px var(--mono); color:var(--muted);">Default: <%# Eval("DefaultUnit") %> &bull; Threshold: <%# Eval("Threshold") %></div>
+                                        <strong><%# Server.HtmlEncode(Eval("Name").ToString()) %></strong>
+                                        <div style="font:11.5px var(--mono); color:var(--muted);">Default: <%# Server.HtmlEncode(Eval("DefaultUnit").ToString()) %> &bull; Threshold: <%# Eval("Threshold") %></div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Listings">
@@ -120,16 +120,16 @@
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Status">
                                     <ItemTemplate>
-                                        <span class='badge-pill status-<%# (bool)Eval("IsActive") ? "active" : "inactive" %>'>
-                                            <span class="badge-dot"></span> <%# (bool)Eval("IsActive") ? "Active" : "Paused" %>
+                                        <span class='badge-pill status-<%# Convert.ToBoolean(Eval("IsActive")) ? "active" : "inactive" %>'>
+                                            <span class="badge-dot"></span> <%# Convert.ToBoolean(Eval("IsActive")) ? "Active" : "Paused" %>
                                         </span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                     <ItemTemplate>
                                         <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                            <asp:LinkButton ID="lbEditCat" runat="server" CommandName="EditCat" CommandArgument='<%# Eval("CatId") %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Edit</asp:LinkButton>
-                                            <asp:LinkButton ID="lbToggleCat" runat="server" CommandName="ToggleCat" CommandArgument='<%# Eval("CatId") %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Toggle Status</asp:LinkButton>
+                                            <asp:LinkButton ID="lbEditCat" runat="server" CommandName="EditCat" CommandArgument='<%# Eval("Id") %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Edit</asp:LinkButton>
+                                            <asp:LinkButton ID="lbToggleCat" runat="server" CommandName="ToggleCat" CommandArgument='<%# Eval("Id") %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Toggle Status</asp:LinkButton>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>

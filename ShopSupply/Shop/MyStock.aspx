@@ -1,4 +1,5 @@
 <%@ Page Title="My Stock - ShopSupply" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="MyStock.aspx.cs" Inherits="ShopSupply.Shop.MyStock" %>
+<%@ Register Src="~/Shop/ShopTopbar.ascx" TagPrefix="uc" TagName="ShopTopbar" %>
 
 <asp:Content ID="ContentHead" ContentPlaceHolderID="head" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/shop.css") %>" />
@@ -10,34 +11,7 @@
 <asp:Content ID="ContentMain" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <div class="shop-portal">
         
-        <!-- Shop Owner Secondary Command Topbar -->
-        <div class="shop-topbar">
-            <div class="shop-topbar-inner">
-                <div class="shop-identity">
-                    <div class="shop-avatar-badge" aria-hidden="true"><%= GetShopAvatar() %></div>
-                    <div class="shop-identity-info">
-                        <h2><%= GetShopName() %> <span class="badge-pill status-active" style="font-size:10px; padding:2px 8px;">Verified Supplier</span></h2>
-                        <p><%= GetShopDetails() %></p>
-                    </div>
-                </div>
-                <div class="shop-topbar-actions">
-                    <a href="PostStock.aspx" class="btn-shop btn-shop-primary btn-shop-sm">+ Post New Stock</a>
-                </div>
-            </div>
-            
-            <!-- Secondary Navigation Menu -->
-            <div class="shop-container">
-                <nav class="shop-subnav" aria-label="Shop Navigation">
-                    <a href="Dashboard.aspx">Dashboard</a>
-                    <a href="PostStock.aspx">Post Stock</a>
-                    <a href="MyStock.aspx" class="is-active">My Stock</a>
-                    <a href="Requests.aspx">Requests <span class="shop-subnav-badge">4</span></a>
-                    <a href="Notifications.aspx">Notifications <span class="shop-subnav-badge">3</span></a>
-                    <a href="Profile.aspx">My Profile</a>
-                    <a href="ShopSettings.aspx">Shop Settings</a>
-                </nav>
-            </div>
-        </div>
+        <uc:ShopTopbar ID="ShopTopbar1" runat="server" ActiveTab="MyStock" ActionText="+ Post New Stock" ActionUrl="PostStock.aspx" IsActionPrimary="true" />
 
         <div class="shop-container">
             
@@ -54,7 +28,7 @@
                 </div>
                 <div class="shop-header-actions">
                     <span id="stockActiveCount" class="badge-pill status-active" style="font-size:12px; padding:6px 14px;">
-                        <%= GetStockCountText() %>
+                        <%= stockCount %> items displayed
                     </span>
                     <a href="PostStock.aspx?mode=need" class="btn-shop btn-shop-outline btn-shop-sm">+ Post Low-Stock Need</a>
                     <a href="PostStock.aspx?mode=surplus" class="btn-shop btn-shop-primary btn-shop-sm">+ List More Surplus</a>
@@ -94,7 +68,6 @@
                         CssClass="shop-gridview shop-table"
                         GridLines="None"
                         ShowHeaderWhenEmpty="True"
-                        OnRowDataBound="gvMyStock_RowDataBound"
                         OnRowCommand="gvMyStock_RowCommand">
                         <HeaderStyle CssClass="gridview-header" />
                         <RowStyle CssClass="gridview-row" />
@@ -110,8 +83,8 @@
                         <Columns>
                             <asp:TemplateField HeaderText="Product Details" HeaderStyle-Width="30%">
                                 <ItemTemplate>
-                                    <div class="product-item-cell">
-                                        <div class="product-thumb"><%# GetProductThumb(Eval("ProductName").ToString(), Eval("ProductCode").ToString()) %></div>
+                                    <div class="product-item-cell row-meta" data-name='<%# Eval("ProductName") %>' data-category='<%# Eval("Category") %>' data-status='<%# Eval("Status").ToString().Trim().ToLower() %>' data-post-type='<%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "need" : "surplus" %>'>
+                                        <div class="product-thumb"><%# Eval("ProductCode").ToString().Trim() != "" && !Eval("ProductCode").ToString().ToUpper().StartsWith("SKU-") ? Eval("ProductCode") : (Eval("ProductName").ToString().Trim().Length >= 2 ? Eval("ProductName").ToString().Trim().Substring(0, 2).ToUpper() : "ST") %></div>
                                         <div class="product-meta-cell">
                                             <strong><%# Eval("ProductName") %></strong>
                                             <span><%# Eval("ProductCode") %> &bull; <%# Eval("Brand") %></span>
@@ -122,8 +95,8 @@
 
                             <asp:TemplateField HeaderText="Post Type" HeaderStyle-Width="11%">
                                 <ItemTemplate>
-                                    <span class='badge-pill status-<%# GetPostTypeClass(Eval("Status").ToString(), Eval("ProductCode").ToString()) %>'>
-                                        <span class="badge-dot"></span> <%# GetPostTypeLabel(Eval("Status").ToString(), Eval("ProductCode").ToString()) %>
+                                    <span class="badge-pill" data-status='<%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "need" : "surplus" %>'>
+                                        <span class="badge-dot"></span> <%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "NEED" : "SURPLUS" %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -136,7 +109,7 @@
 
                             <asp:TemplateField HeaderText="Quantity" HeaderStyle-Width="17%">
                                 <ItemTemplate>
-                                    <strong style="font:700 12.5px var(--mono, 'DM Mono', monospace);"><%# GetQuantityDisplay(Eval("Quantity"), Eval("Unit"), Eval("Description"), Eval("Status"), Eval("ProductCode")) %></strong>
+                                    <strong style="font:700 12.5px var(--mono, 'DM Mono', monospace);"><%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? ("Needs " + Eval("Quantity") + " " + Eval("Unit")) : (Eval("Quantity") + " " + Eval("Unit") + " available") %></strong>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
@@ -151,7 +124,7 @@
 
                             <asp:TemplateField HeaderText="Status" HeaderStyle-Width="12%">
                                 <ItemTemplate>
-                                    <span class='badge-pill status-<%# GetStatusClass(Eval("Status").ToString()) %>'>
+                                    <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
                                         <span class="badge-dot"></span> <%# Eval("Status") %>
                                     </span>
                                 </ItemTemplate>
@@ -187,7 +160,7 @@
                 <!-- Pagination UI Footer -->
                 <div class="shop-card-body" style="padding:1rem 1.5rem; border-top:1px solid var(--line-subtle);">
                     <div class="shop-pagination">
-                        <span>Showing <%= GetStockCount() %> listed inventory products</span>
+                        <span>Showing <%= stockCount %> listed inventory products</span>
                     </div>
                 </div>
             </div>
@@ -212,10 +185,11 @@
                 var visibleCount = 0;
 
                 tableRows.forEach(function (row) {
-                    if (!row.hasAttribute('data-post-type')) return;
-                    var name = (row.getAttribute('data-name') || '').toLowerCase();
-                    var cat = (row.getAttribute('data-category') || '').toLowerCase();
-                    var pType = (row.getAttribute('data-post-type') || '').toLowerCase();
+                    var meta = row.querySelector('.row-meta');
+                    if (!meta) return;
+                    var name = (meta.getAttribute('data-name') || '').toLowerCase();
+                    var cat = (meta.getAttribute('data-category') || '').toLowerCase();
+                    var pType = (meta.getAttribute('data-post-type') || '').toLowerCase();
 
                     var matchesSearch = !query || name.indexOf(query) !== -1 || cat.indexOf(query) !== -1;
                     var matchesCat = !category || cat === category;

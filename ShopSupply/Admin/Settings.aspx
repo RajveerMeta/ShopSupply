@@ -25,7 +25,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx">Overview</a>
-                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx">Connections</a>
                     <a href="ManageListings.aspx">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx">Requests &amp; Orders</a>

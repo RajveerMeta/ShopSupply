@@ -2,6 +2,7 @@ namespace ShopSupply.Admin
 {
     public partial class Categories
     {
+        protected global::System.Web.UI.WebControls.Literal litPendingShopBadge;
         protected global::System.Web.UI.WebControls.Label lblCatStatus;
         protected global::System.Web.UI.WebControls.Literal litFormTitle;
         protected global::System.Web.UI.WebControls.HiddenField hfEditCatId;

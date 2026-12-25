@@ -30,12 +30,12 @@
                     </div>
                     <div class="visual-card visual-card-main">
                         <div class="card-topline">
-                            <span class="status-pill"><i></i>Need Matched</span><span class="mono">15 Caps &bull; Packaging</span>
+                            <span class="status-pill"><i></i><asp:Literal ID="litHeroTag" runat="server" Mode="Encode" /></span><span class="mono"><asp:Literal ID="litHeroQtyCat" runat="server" Mode="Encode" /></span>
                         </div>
                         <div class="route route-one">
-                            <div class="shop-avatar avatar-orange">A</div>
+                            <div class="shop-avatar avatar-orange"><asp:Literal ID="litHeroReqAvatar" runat="server" Mode="Encode" /></div>
                             <div class="route-copy">
-                                <strong>Shop A &mdash; 5 caps left</strong><span>Needs 15 Caps &bull; Urgent restock</span>
+                                <strong><asp:Literal ID="litHeroReqShop" runat="server" Mode="Encode" /></strong><span><asp:Literal ID="litHeroReqMeta" runat="server" Mode="Encode" /></span>
                             </div>
                             <span class="route-arrow">&#8594;</span>
                         </div>
@@ -43,19 +43,19 @@
                             <span></span><span></span><span></span>
                         </div>
                         <div class="route route-two">
-                            <div class="shop-avatar avatar-cream">B</div>
+                            <div class="shop-avatar avatar-cream"><asp:Literal ID="litHeroSupAvatar" runat="server" Mode="Encode" /></div>
                             <div class="route-copy">
-                                <strong>Shop B &mdash; Surplus 40 Caps</strong><span>Accepted &amp; Fulfilling &#10003;</span>
+                                <strong><asp:Literal ID="litHeroSupShop" runat="server" Mode="Encode" /></strong><span><asp:Literal ID="litHeroSupMeta" runat="server" Mode="Encode" /></span>
                             </div>
                             <span class="route-check">&#10003;</span>
                         </div>
                         <div class="match-footer">
-                            <span>1.2 km apart &bull; Direct transfer</span><span class="match-time">Accepted in 12 mins</span>
+                            <span><asp:Literal ID="litHeroFooterLeft" runat="server" Mode="Encode" /></span><span class="match-time"><asp:Literal ID="litHeroFooterRight" runat="server" Mode="Encode" /></span>
                         </div>
                     </div>
                     <div class="visual-card visual-card-float">
-                        <span class="float-icon">&#9733;</span><span><strong>5 left &rarr; 15 matched,<br />
-                            zero empty shelves.</strong></span>
+                        <span class="float-icon">&#9733;</span><span><strong><asp:Literal ID="litHeroFloatTitle" runat="server" Mode="Encode" /><br />
+                            <asp:Literal ID="litHeroFloatSub" runat="server" Mode="Encode" /></strong></span>
                     </div>
                     <div class="visual-orbit orbit-one"></div>
                     <div class="visual-orbit orbit-two"></div>
@@ -76,9 +76,9 @@
                     <strong>Zero wasted stock, zero missed sales.</strong>
                 </p>
                 <div class="network-stats">
-                    <div><strong>2,480+</strong><span>Active Listings</span></div>
-                    <div><strong>500+</strong><span>Local Shops</span></div>
-                    <div><strong>98%</strong><span>Needs Fulfilled</span></div>
+                    <div><strong><asp:Literal ID="litTopListings" runat="server" /></strong><span>Active Listings</span></div>
+                    <div><strong><asp:Literal ID="litTopShops" runat="server" /></strong><span>Local Shops</span></div>
+                    <div><strong><asp:Literal ID="litTopFulfilled" runat="server" /></strong><span>Needs Fulfilled</span></div>
                 </div>
             </div>
         </section>
@@ -134,68 +134,41 @@
                 <a class="filter-chip is-active" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx") %>">All</a>
                 <a class="filter-chip" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>">Urgent Needs</a>
                 <a class="filter-chip" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=surplus") %>">Surplus Available</a>
-                <a class="filter-chip" href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?category=packaging") %>">Packaging / Caps</a>
+                <asp:DataList ID="dlCategories" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="dl-contents">
+                    <ItemTemplate>
+                        <a class="filter-chip" href='<%# ResolveUrl("~/Pages/BrowseStock.aspx?category=" + Server.UrlEncode(Eval("Category").ToString().ToLower())) %>'><%# Eval("Category") %></a>
+                    </ItemTemplate>
+                </asp:DataList>
                 <span class="toolbar-location">Matched across <strong>nearby shops</strong>
                     <span aria-hidden="true">&#8595;</span></span>
             </div>
             <div class="stock-grid">
-                <article class="stock-card stock-card-featured">
-                    <div class="stock-card-top">
-                        <span class="stock-category">Urgent Need &bull; Packaging</span><span class="stock-distance">5 left</span>
-                    </div>
-                    <div class="stock-illustration illustration-milk" aria-hidden="true">
-                        <span>BOTTLE<br />
-                            CAPS</span><i></i>
-                    </div>
-                    <div class="stock-info">
-                        <div>
-                            <h3>28mm Bottle Caps</h3>
-                            <p>Shop A &bull; Indiranagar</p>
-                        </div>
-                        <strong>Needs 15 Caps</strong>
-                    </div>
-                    <div class="stock-footer">
-                        <span>NEEDED</span><a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=need") %>" aria-label="Accept and supply bottle caps">Accept &amp; Supply <span aria-hidden="true">&#8594;</span></a>
-                    </div>
-                </article>
-                <article class="stock-card">
-                    <div class="stock-card-top">
-                        <span class="stock-category">Surplus &bull; Packaging</span><span class="stock-distance">Ready now</span>
-                    </div>
-                    <div class="stock-illustration illustration-pasta" aria-hidden="true">
-                        <span>SURPLUS<br />
-                            CAPS</span><i></i>
-                    </div>
-                    <div class="stock-info">
-                        <div>
-                            <h3>28mm Bottle Caps</h3>
-                            <p>Shop B &bull; Koramangala</p>
-                        </div>
-                        <strong>40 Caps</strong>
-                    </div>
-                    <div class="stock-footer">
-                        <span>SURPLUS</span><a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=surplus") %>" aria-label="Request surplus bottle caps">Request Stock <span aria-hidden="true">&#8594;</span></a>
-                    </div>
-                </article>
-                <article class="stock-card">
-                    <div class="stock-card-top">
-                        <span class="stock-category">Surplus &bull; Beverages</span><span class="stock-distance">Ready now</span>
-                    </div>
-                    <div class="stock-illustration illustration-soap" aria-hidden="true">
-                        <span>DRINKING<br />
-                            WATER</span><i></i>
-                    </div>
-                    <div class="stock-info">
-                        <div>
-                            <h3>Packaged Water Cases</h3>
-                            <p>FreshMart &bull; HSR Layout</p>
-                        </div>
-                        <strong>80 Cases</strong>
-                    </div>
-                    <div class="stock-footer">
-                        <span>SURPLUS</span><a href="<%= ResolveUrl("~/Pages/BrowseStock.aspx?type=surplus") %>" aria-label="Request packaged water cases">Request Stock <span aria-hidden="true">&#8594;</span></a>
-                    </div>
-                </article>
+                <asp:DataList ID="dlFeatured" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="dl-contents">
+                    <ItemTemplate>
+                        <article class='<%# Container.ItemIndex == 0 ? "stock-card stock-card-featured" : "stock-card" %>'>
+                            <div class="stock-card-top">
+                                <span class="stock-category"><%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "Urgent Need" : "Surplus" %> &bull; <%# Eval("Category") %></span>
+                                <span class="stock-distance"><%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "Low Stock" : "Ready now" %></span>
+                            </div>
+                            <div class="stock-illustration" data-type='<%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "need" : "surplus" %>' data-category='<%# Eval("Category").ToString().ToLower() %>' aria-hidden="true">
+                                <span><%# Eval("ProductName").ToString().ToUpper() %></span><i></i>
+                            </div>
+                            <div class="stock-info">
+                                <div>
+                                    <h3><%# Eval("ProductName") %></h3>
+                                    <p><%# Eval("ShopName") %> &bull; <%# Eval("City") %></p>
+                                </div>
+                                <strong><%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? ("Needs " + Eval("Quantity") + " " + Eval("Unit")) : (Eval("Quantity") + " " + Eval("Unit")) %></strong>
+                            </div>
+                            <div class="stock-footer">
+                                <span><%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "NEEDED" : "SURPLUS" %></span>
+                                <a href='<%# ResolveUrl("~/Shop/StockDetails.aspx?id=" + Eval("Id")) %>'>
+                                    <%# (Eval("Status").ToString().ToLower() == "need" || Eval("ProductCode").ToString().ToUpper().StartsWith("NEED-")) ? "Accept &amp; Supply" : "Request Stock" %> <span aria-hidden="true">&#8594;</span>
+                                </a>
+                            </div>
+                        </article>
+                    </ItemTemplate>
+                </asp:DataList>
             </div>
         </section>
 
@@ -262,20 +235,20 @@
                 <h2 id="stats-title">By The Numbers</h2>
                 <div class="stats-grid">
                     <div class="stat-card">
-                        <div class="stat-number">2,480+</div>
-                        <div class="stat-label">Products</div>
+                        <div class="stat-number"><asp:Literal ID="litStatProducts" runat="server" /></div>
+                        <div class="stat-label">Active Listings</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-number">500+</div>
-                        <div class="stat-label">Suppliers</div>
+                        <div class="stat-number"><asp:Literal ID="litStatSuppliers" runat="server" /></div>
+                        <div class="stat-label">Registered Shops</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-number">50+</div>
+                        <div class="stat-number"><asp:Literal ID="litStatCategories" runat="server" /></div>
                         <div class="stat-label">Categories</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-number">24/7</div>
-                        <div class="stat-label">Support</div>
+                        <div class="stat-number"><asp:Literal ID="litStatExchanges" runat="server" /></div>
+                        <div class="stat-label">Trade Requests</div>
                     </div>
                 </div>
             </div>

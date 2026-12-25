@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Data;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -7,79 +7,101 @@ namespace ShopSupply.Admin
 {
     public partial class Dashboard : Page
     {
-        [Serializable]
-        public class RecentShopItem
-        {
-            public string ShopId { get; set; }
-            public string Initials { get; set; }
-            public string ShopName { get; set; }
-            public string Area { get; set; }
-            public string GSTIN { get; set; }
-            public string StatusClass { get; set; }
-            public string StatusText { get; set; }
-        }
+        Admin_bl admin;
+        DataSet ds;
 
-        protected void Page_Init(object sender, EventArgs e)
+        void startconn()
         {
-            if (Session["UserId"] == null)
-            {
-                Session["UserId"] = "admin_01";
-                Session["ShopName"] = "ShopSupply Admin";
-                Session["OwnerName"] = "Platform Admin";
-            }
-            if (Session["Role"] == null)
-            {
-                Session["Role"] = "Admin";
-            }
+            admin = new Admin_bl();
+            admin.getcon();
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            if (Session["UserId"] == null || Session["Role"] == null || Session["Role"].ToString().Trim().ToLower() != "admin")
             {
-                BindRecentShops();
+                Response.Redirect("~/Pages/Login.aspx");
+                return;
+            }
+
+            filldata();
+            fillgrid();
+            filldatalist();
+        }
+
+        void filldata()
+        {
+            startconn();
+
+            int pendingShops = admin.selectPendingShopCount();
+            int disputedReqs = admin.selectDisputedRequestCount();
+
+            litPendingShopBadge.Text = pendingShops.ToString();
+            litActionQueue.Text = pendingShops + " shop(s) awaiting verification \u2022 " + disputedReqs + " disputed/declined exchange(s) requiring review";
+
+            ds = admin.selectDashboardStats();
+            if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+            {
+                int verifiedShops = Convert.ToInt32(ds.Tables[0].Rows[0]["VerifiedShops"]);
+                int activeNeeds = Convert.ToInt32(ds.Tables[0].Rows[0]["ActiveNeeds"]);
+                int urgentNeeds = Convert.ToInt32(ds.Tables[0].Rows[0]["UrgentNeeds"]);
+                int surplusListings = Convert.ToInt32(ds.Tables[0].Rows[0]["SurplusListings"]);
+                int activeCategories = Convert.ToInt32(ds.Tables[0].Rows[0]["ActiveCategories"]);
+                int totalReq = Convert.ToInt32(ds.Tables[0].Rows[0]["TotalRequests"]);
+                int fulfilledReq = Convert.ToInt32(ds.Tables[0].Rows[0]["FulfilledRequests"]);
+
+                litVerifiedShops.Text = verifiedShops.ToString();
+                litVerifiedSub.Text = pendingShops + " pending verification";
+                litActiveNeeds.Text = activeNeeds.ToString();
+                litUrgentNeedsSub.Text = urgentNeeds + " urgent same-day needs";
+                litSurplusListings.Text = surplusListings.ToString();
+                litCategoriesSub.Text = "Across " + activeCategories + " active categories";
+                double rate = totalReq > 0 ? (fulfilledReq * 100.0) / totalReq : 0.0;
+                litFulfillmentRate.Text = rate.ToString("0.0") + "%";
+                litCompletedExchangesSub.Text = fulfilledReq + " of " + totalReq + " exchanges fulfilled";
             }
         }
 
-        private List<RecentShopItem> GetInitialShops()
+        void fillgrid()
         {
-            return new List<RecentShopItem>
-            {
-                new RecentShopItem { ShopId = "SHP-109", Initials = "FJ", ShopName = "FreshJuice Corner", Area = "HSR Layout", GSTIN = "29CCCDD2222C1Z8", StatusClass = "pending", StatusText = "Pending" },
-                new RecentShopItem { ShopId = "SHP-108", Initials = "DB", ShopName = "Daily Brew Shop", Area = "Indiranagar", GSTIN = "29DDDEE3333D1Z4", StatusClass = "pending", StatusText = "Pending" },
-                new RecentShopItem { ShopId = "SHP-107", Initials = "SB", ShopName = "Shop B Packaging", Area = "Koramangala", GSTIN = "29EEEFF4444E1Z1", StatusClass = "active", StatusText = "Verified" },
-                new RecentShopItem { ShopId = "SHP-106", Initials = "KS", ShopName = "Kaveri Supermarket", Area = "Jayanagar", GSTIN = "29BBBBB1111B1Z2", StatusClass = "active", StatusText = "Verified" }
-            };
-        }
-
-        private void BindRecentShops()
-        {
-            var shops = ViewState["RecentShops"] as List<RecentShopItem>;
-            if (shops == null)
-            {
-                shops = GetInitialShops();
-                ViewState["RecentShops"] = shops;
-            }
-            gvRecentShops.DataSource = shops;
+            startconn();
+            ds = admin.selectRecentShops();
+            gvRecentShops.DataSource = ds;
             gvRecentShops.DataBind();
+        }
+
+        void filldatalist()
+        {
+            startconn();
+            ds = admin.selectLiveMatches();
+            if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+            {
+                dlLiveMatches.DataSource = ds;
+                dlLiveMatches.DataBind();
+                pnlNoMatches.Visible = false;
+            }
+            else
+            {
+                dlLiveMatches.DataSource = null;
+                dlLiveMatches.DataBind();
+                pnlNoMatches.Visible = true;
+            }
         }
 
         protected void gvRecentShops_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             if (e.CommandName == "ApproveShop")
             {
-                string id = e.CommandArgument != null ? e.CommandArgument.ToString() : "";
-                var shops = ViewState["RecentShops"] as List<RecentShopItem> ?? GetInitialShops();
-                var item = shops.Find(s => s.ShopId == id);
-                if (item != null)
+                int id = 0;
+                if (int.TryParse(Convert.ToString(e.CommandArgument), out id) && id > 0)
                 {
-                    item.StatusClass = "active";
-                    item.StatusText = "Verified";
-                    lblAdminNotice.Text = item.ShopName + " (" + id + ") approved and verified.";
+                    startconn();
+                    admin.updateShopStatus(id, "Verified", 1);
+                    lblAdminNotice.Text = "Shop ID #" + id + " approved and verified.";
                     lblAdminNotice.Visible = true;
+                    filldata();
+                    fillgrid();
                 }
-                ViewState["RecentShops"] = shops;
-                BindRecentShops();
             }
         }
     }

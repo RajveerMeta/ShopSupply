@@ -117,6 +117,14 @@
             font-weight: 500;
         }
 
+        .register-field-error {
+            display: block;
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
         .register-submit {
             width: 100%;
             height: 50px;
@@ -206,34 +214,76 @@
             <div class="register-form">
                 
                 <div class="register-form-group">
+                    <asp:Label ID="lblShopName" runat="server" AssociatedControlID="txtShopName" CssClass="register-label">Shop name</asp:Label>
+                    <asp:TextBox ID="txtShopName" runat="server" ClientIDMode="Static" CssClass="form-control register-input" MaxLength="150" placeholder="Enter your shop name"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvShopName" runat="server" ControlToValidate="txtShopName" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ErrorMessage="Shop name is required." />
+                </div>
+
+                <div class="register-form-group">
                     <asp:Label ID="lblFullName" runat="server" AssociatedControlID="txtFullName" CssClass="register-label">Full name</asp:Label>
-                    <asp:TextBox ID="txtFullName" runat="server" CssClass="form-control register-input" placeholder="Enter your full name"></asp:TextBox>
+                    <asp:TextBox ID="txtFullName" runat="server" ClientIDMode="Static" CssClass="form-control register-input" MaxLength="150" placeholder="Enter your full name"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvFullName" runat="server" ControlToValidate="txtFullName" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ErrorMessage="Full name is required." />
                 </div>
 
                 <div class="register-form-group">
                     <asp:Label ID="lblEmail" runat="server" AssociatedControlID="txtEmail" CssClass="register-label">Email address</asp:Label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control register-input" TextMode="Email" placeholder="Enter your email address"></asp:TextBox>
+                    <asp:TextBox ID="txtEmail" runat="server" ClientIDMode="Static" CssClass="form-control register-input" TextMode="Email" MaxLength="150" placeholder="Enter your email address"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ErrorMessage="Email address is required." />
+                    <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" ErrorMessage="Please enter a valid email address." />
+                </div>
+
+                <div class="register-form-group">
+                    <asp:Label ID="lblPhone" runat="server" AssociatedControlID="txtPhone" CssClass="register-label">Phone number</asp:Label>
+                    <asp:TextBox ID="txtPhone" runat="server" ClientIDMode="Static" CssClass="form-control register-input" TextMode="Phone" MaxLength="30" placeholder="Enter your phone number"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvPhone" runat="server" ControlToValidate="txtPhone" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ErrorMessage="Phone number is required." />
+                    <asp:CustomValidator ID="cvPhone" runat="server" ControlToValidate="txtPhone" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ClientValidationFunction="validatePhoneField" OnServerValidate="cvPhone_ServerValidate" ErrorMessage="Please enter a valid phone number (10 to 15 digits)." />
                 </div>
 
                 <div class="register-form-group">
                     <asp:Label ID="lblPassword" runat="server" AssociatedControlID="txtPassword" CssClass="register-label">Password</asp:Label>
-                    <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control register-input" TextMode="Password" placeholder="Create a password"></asp:TextBox>
+                    <asp:TextBox ID="txtPassword" runat="server" ClientIDMode="Static" CssClass="form-control register-input" TextMode="Password" MaxLength="255" placeholder="Create a password (min. 8 characters)"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvPassword" runat="server" ControlToValidate="txtPassword" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ErrorMessage="Password is required." />
+                    <asp:CustomValidator ID="cvPassword" runat="server" ControlToValidate="txtPassword" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ClientValidationFunction="validatePasswordField" OnServerValidate="cvPassword_ServerValidate" ErrorMessage="Password must be at least 8 characters and cannot contain only whitespace." />
                 </div>
 
                 <div class="register-form-group">
                     <asp:Label ID="lblConfirmPassword" runat="server" AssociatedControlID="txtConfirmPassword" CssClass="register-label">Confirm password</asp:Label>
-                    <asp:TextBox ID="txtConfirmPassword" runat="server" CssClass="form-control register-input" TextMode="Password" placeholder="Confirm your password"></asp:TextBox>
+                    <asp:TextBox ID="txtConfirmPassword" runat="server" ClientIDMode="Static" CssClass="form-control register-input" TextMode="Password" MaxLength="255" placeholder="Confirm your password"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvConfirmPassword" runat="server" ControlToValidate="txtConfirmPassword" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ErrorMessage="Please confirm your password." />
+                    <asp:CompareValidator ID="cvConfirmPassword" runat="server" ControlToCompare="txtPassword" ControlToValidate="txtConfirmPassword" Operator="Equal" Type="String" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ErrorMessage="Passwords do not match." />
                 </div>
 
-                <div class="register-terms">
-                    <asp:CheckBox ID="chkTerms" runat="server" Text="I agree to the Terms & Privacy Policy" />
+                <div class="register-form-group">
+                    <div class="register-terms">
+                        <asp:CheckBox ID="chkTerms" runat="server" ClientIDMode="Static" Text="I agree to the Terms & Privacy Policy" />
+                    </div>
+                    <asp:CustomValidator ID="cvTerms" runat="server" ValidationGroup="RegisterGroup" Display="Dynamic" CssClass="register-field-error" ClientValidationFunction="validateTermsField" OnServerValidate="cvTerms_ServerValidate" ErrorMessage="Please agree to Terms and Privacy Policy." />
                 </div>
 
                 <asp:Label ID="lblRegisterError" runat="server" ForeColor="Red" Visible="false" style="display:block; font-size:13.5px; font-weight:600; text-align:center;"></asp:Label>
 
-                <asp:Button ID="btnRegister" runat="server" Text="CREATE ACCOUNT &rarr;" CssClass="btn register-submit" OnClick="btnRegister_Click" />
+                <asp:Button ID="btnRegister" runat="server" Text="CREATE ACCOUNT &rarr;" CssClass="btn register-submit" ValidationGroup="RegisterGroup" OnClick="btnRegister_Click" />
 
             </div>
+
+            <script type="text/javascript">
+                function validatePhoneField(sender, args) {
+                    var value = (args.Value || '').trim();
+                    var digits = value.replace(/\D/g, '');
+                    var formatOk = /^\+?[0-9][0-9\s\-()]{6,29}$/.test(value);
+                    args.IsValid = formatOk && digits.length >= 10 && digits.length <= 15 && value.length <= 30;
+                }
+
+                function validatePasswordField(sender, args) {
+                    var value = args.Value || '';
+                    args.IsValid = value.trim().length > 0 && value.length >= 8 && value.length <= 255;
+                }
+
+                function validateTermsField(sender, args) {
+                    var chk = document.getElementById('chkTerms');
+                    args.IsValid = !!(chk && chk.checked);
+                }
+            </script>
 
             <div class="register-divider" aria-hidden="true"></div>
 

@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using System.Data;
 using System.Text;
 using System.Web.UI;
 
@@ -7,58 +7,121 @@ namespace ShopSupply.Admin
 {
     public partial class Reports : Page
     {
-        public class ReportRow
-        {
-            public string ItemName { get; set; }
-            public string Category { get; set; }
-            public string Area { get; set; }
-            public int NeedsCount { get; set; }
-            public int FulfilledCount { get; set; }
-            public string AvgAcceptTime { get; set; }
-        }
+        Admin_bl admin;
+        DataSet ds;
 
-        protected void Page_Init(object sender, EventArgs e)
+        void startconn()
         {
-            if (Session["UserId"] == null)
-            {
-                Session["UserId"] = "admin_01";
-                Session["ShopName"] = "ShopSupply Admin";
-                Session["OwnerName"] = "Platform Admin";
-            }
-            if (Session["Role"] == null)
-            {
-                Session["Role"] = "Admin";
-            }
+            admin = new Admin_bl();
+            admin.getcon();
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["UserId"] == null || Session["Role"] == null || Session["Role"].ToString().Trim().ToLower() != "admin")
+            {
+                Response.Redirect("~/Pages/Login.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
-                gvReportSummary.DataSource = GetRows();
-                gvReportSummary.DataBind();
+                fillcombo();
+                filldata();
+                fillgrid();
             }
         }
 
-        private List<ReportRow> GetRows()
+        void fillcombo()
         {
-            return new List<ReportRow>
+            startconn();
+
+            ds = admin.selectReportCities();
+            ddlReportArea.DataSource = ds;
+            ddlReportArea.DataTextField = "City";
+            ddlReportArea.DataValueField = "City";
+            ddlReportArea.DataBind();
+
+            ds = admin.selectReportCategories();
+            ddlReportCategory.DataSource = ds;
+            ddlReportCategory.DataTextField = "Category";
+            ddlReportCategory.DataValueField = "Category";
+            ddlReportCategory.DataBind();
+        }
+
+        void filldata()
+        {
+            startconn();
+            litPendingShopBadge.Text = admin.selectPendingShopCount().ToString();
+
+            ds = admin.selectTopRequestedItem();
+            if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
             {
-                new ReportRow { ItemName = "28mm Bottle Caps", Category = "Packaging / Caps", Area = "Indiranagar", NeedsCount = 142, FulfilledCount = 139, AvgAcceptTime = "12 mins" },
-                new ReportRow { ItemName = "500ml PET Bottles", Category = "Packaging / Caps", Area = "HSR Layout", NeedsCount = 86, FulfilledCount = 82, AvgAcceptTime = "16 mins" },
-                new ReportRow { ItemName = "Packaged Drinking Water", Category = "Beverages", Area = "Koramangala", NeedsCount = 64, FulfilledCount = 62, AvgAcceptTime = "14 mins" },
-                new ReportRow { ItemName = "Premium Basmati Rice", Category = "Grocery & Staples", Area = "Jayanagar", NeedsCount = 51, FulfilledCount = 49, AvgAcceptTime = "18 mins" }
-            };
+                string itemName = ds.Tables[0].Rows[0]["ProductName"].ToString();
+                int reqCount = Convert.ToInt32(ds.Tables[0].Rows[0]["ReqCount"]);
+                int fulfilled = Convert.ToInt32(ds.Tables[0].Rows[0]["FulfilledCount"]);
+                litTopItemName.Text = Server.HtmlEncode(itemName);
+                litTopItemMeta.Text = reqCount + " Request(s) \u2022 " + fulfilled + " Fulfilled";
+            }
+
+            ds = admin.selectTopSupplyingShop();
+            if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+            {
+                string shopName = ds.Tables[0].Rows[0]["ShopName"].ToString();
+                decimal rating = Convert.ToDecimal(ds.Tables[0].Rows[0]["Rating"]);
+                int fulfilled = Convert.ToInt32(ds.Tables[0].Rows[0]["FulfilledCount"]);
+                litTopShopName.Text = Server.HtmlEncode(shopName);
+                litTopShopMeta.Text = fulfilled + " Needs Fulfilled \u2022 " + rating.ToString("0.0") + " \u2605";
+            }
+
+            int avgMins = admin.selectAverageAcceptanceMinutes();
+            litAvgAcceptTime.Text = avgMins + " Minutes";
+            litAvgAcceptSub.Text = "Average across fulfilled requests";
+        }
+
+        void fillgrid()
+        {
+            int days = 30;
+            int.TryParse(ddlReportRange.SelectedValue, out days);
+            if (days <= 0) days = 30;
+
+            string area = ddlReportArea.SelectedValue;
+            string category = ddlReportCategory.SelectedValue;
+
+            startconn();
+            ds = admin.selectReportSummary(days, area, category);
+            gvReportSummary.DataSource = ds;
+            gvReportSummary.DataBind();
+        }
+
+        protected void ddlFilter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            fillgrid();
         }
 
         protected void btnExportCsv_Click(object sender, EventArgs e)
         {
+            int days = 30;
+            int.TryParse(ddlReportRange.SelectedValue, out days);
+            if (days <= 0) days = 30;
+
+            startconn();
+            ds = admin.selectReportSummary(days, ddlReportArea.SelectedValue, ddlReportCategory.SelectedValue);
+
             var sb = new StringBuilder();
             sb.AppendLine("Item,Category,Area,Low-Stock Needs,Fulfilled,Avg Acceptance");
-            foreach (var r in GetRows())
+            if (ds != null && ds.Tables.Count > 0)
             {
-                sb.AppendLine(string.Format("\"{0}\",\"{1}\",\"{2}\",{3},{4},\"{5}\"",
-                    r.ItemName, r.Category, r.Area, r.NeedsCount, r.FulfilledCount, r.AvgAcceptTime));
+                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
+                {
+                    sb.AppendLine(string.Format("\"{0}\",\"{1}\",\"{2}\",{3},{4},\"{5}\"",
+                        ds.Tables[0].Rows[i]["ItemName"].ToString().Replace("\"", "\"\""),
+                        ds.Tables[0].Rows[i]["Category"].ToString().Replace("\"", "\"\""),
+                        ds.Tables[0].Rows[i]["Area"].ToString().Replace("\"", "\"\""),
+                        ds.Tables[0].Rows[i]["NeedsCount"],
+                        ds.Tables[0].Rows[i]["FulfilledCount"],
+                        ds.Tables[0].Rows[i]["AvgAcceptTime"].ToString().Replace("\"", "\"\"")));
+                }
             }
             Response.Clear();
             Response.ContentType = "text/csv";

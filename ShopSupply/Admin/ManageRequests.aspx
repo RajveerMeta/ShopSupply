@@ -25,7 +25,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx">Overview</a>
-                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx">Connections</a>
                     <a href="ManageListings.aspx">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx" class="is-active">Requests &amp; Orders</a>
@@ -68,7 +68,6 @@
                         AutoGenerateColumns="False"
                         CssClass="shop-gridview shop-table"
                         GridLines="None"
-                        OnRowDataBound="gvAdminRequests_RowDataBound"
                         OnRowCommand="gvAdminRequests_RowCommand">
                         <HeaderStyle CssClass="gridview-header" />
                         <RowStyle CssClass="gridview-row" />
@@ -76,7 +75,7 @@
                         <Columns>
                             <asp:TemplateField HeaderText="Request ID">
                                 <ItemTemplate>
-                                    <span style="font:700 13px var(--mono); color:var(--ink);"><%# Eval("RequestId") %></span>
+                                    <span class="row-meta" data-req-key='<%# Eval("Status").ToString().ToLower() == "pending" ? "pending" : ((Eval("Status").ToString().ToLower() == "accepted" || Eval("Status").ToString().ToLower() == "approved" || Eval("Status").ToString().ToLower() == "dispatched") ? "progress" : ((Eval("Status").ToString().ToLower() == "completed" || Eval("Status").ToString().ToLower() == "resolved" || Eval("Status").ToString().ToLower() == "closed") ? "completed" : "disputed")) %>' style="font:700 13px var(--mono); color:var(--ink);"><%# Eval("RequestCode") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Requesting Shop">
@@ -91,26 +90,26 @@
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Item &amp; Qty">
                                 <ItemTemplate>
-                                    <span style="font:600 13px var(--sans);"><%# Eval("ItemQty") %></span>
+                                    <span style="font:600 13px var(--sans);"><%# Eval("ProductName") %> &bull; <%# Eval("RequestedQty") %> <%# Eval("Unit") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Status">
                                 <ItemTemplate>
-                                    <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                        <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                    <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
+                                        <span class="badge-dot"></span> <%# Eval("Status") %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Updated At">
                                 <ItemTemplate>
-                                    <span style="font:12px var(--mono); color:var(--muted);"><%# Eval("UpdatedAt") %></span>
+                                    <span style="font:12px var(--mono); color:var(--muted);"><%# Eval("UpdatedAt", "{0:dd MMM yyyy, hh:mm tt}") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
                             <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                 <ItemTemplate>
                                     <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                        <asp:LinkButton ID="lbResolve" runat="server" CommandName="ResolveDispute" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("FilterKey").ToString() == "disputed" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Resolve Dispute</asp:LinkButton>
-                                        <asp:LinkButton ID="lbForceClose" runat="server" CommandName="ForceClose" CommandArgument='<%# Eval("RequestId") %>' Visible='<%# Eval("FilterKey").ToString() != "completed" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Force Close</asp:LinkButton>
+                                        <asp:LinkButton ID="lbResolve" runat="server" CommandName="ResolveDispute" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("Status").ToString().ToLower() == "disputed" || Eval("Status").ToString().ToLower() == "declined" || Eval("Status").ToString().ToLower() == "rejected" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Resolve Dispute</asp:LinkButton>
+                                        <asp:LinkButton ID="lbForceClose" runat="server" CommandName="ForceClose" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("Status").ToString().ToLower() != "completed" && Eval("Status").ToString().ToLower() != "resolved" && Eval("Status").ToString().ToLower() != "closed" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Force Close</asp:LinkButton>
                                     </div>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -129,8 +128,9 @@
                 this.classList.add('is-active');
                 var key = this.getAttribute('data-req-filter');
                 document.querySelectorAll('#gvAdminRequests tbody tr').forEach(function (row) {
-                    if (!row.hasAttribute('data-req-key')) return;
-                    row.style.display = (key === 'all' || row.getAttribute('data-req-key') === key) ? '' : 'none';
+                    var meta = row.querySelector('.row-meta');
+                    if (!meta) return;
+                    row.style.display = (key === 'all' || meta.getAttribute('data-req-key') === key) ? '' : 'none';
                 });
             });
         });

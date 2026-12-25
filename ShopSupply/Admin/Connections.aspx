@@ -29,7 +29,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx">Overview</a>
-                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx" class="is-active">Connections</a>
                     <a href="ManageListings.aspx">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx">Requests &amp; Orders</a>
@@ -59,19 +59,19 @@
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.15rem 1.25rem;">
                         <span style="font:600 10.5px var(--mono); color:var(--muted); text-transform:uppercase;">Active Connections</span>
-                        <div style="font:800 28px var(--display); color:var(--ink); margin-top:4px;">384</div>
+                        <div style="font:800 28px var(--display); color:var(--ink); margin-top:4px;"><asp:Literal ID="litActiveConnCount" runat="server" Text="0" /></div>
                     </div>
                 </div>
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.15rem 1.25rem;">
                         <span style="font:600 10.5px var(--mono); color:var(--muted); text-transform:uppercase;">Pending Invites</span>
-                        <div style="font:800 28px var(--display); color:var(--orange); margin-top:4px;">14</div>
+                        <div style="font:800 28px var(--display); color:var(--orange); margin-top:4px;"><asp:Literal ID="litPendingConnCount" runat="server" Text="0" /></div>
                     </div>
                 </div>
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.15rem 1.25rem;">
                         <span style="font:600 10.5px var(--mono); color:var(--muted); text-transform:uppercase;">Regional Clusters</span>
-                        <div style="font:700 15px var(--display); color:var(--ink); margin-top:8px;">Indiranagar &bull; Koramangala &bull; HSR &bull; Jayanagar</div>
+                        <div style="font:700 15px var(--display); color:var(--ink); margin-top:8px;"><asp:Literal ID="litClustersSummary" runat="server" Text="Local Network" /></div>
                     </div>
                 </div>
             </div>
@@ -94,7 +94,6 @@
                         AutoGenerateColumns="False"
                         CssClass="shop-gridview shop-table"
                         GridLines="None"
-                        OnRowDataBound="gvConnections_RowDataBound"
                         OnRowCommand="gvConnections_RowCommand">
                         <HeaderStyle CssClass="gridview-header" />
                         <RowStyle CssClass="gridview-row" />
@@ -102,15 +101,17 @@
                         <Columns>
                             <asp:TemplateField HeaderText="Connected Shop Pair">
                                 <ItemTemplate>
-                                    <strong style="font-size:14px; color:var(--ink);"><%# Eval("ShopA") %> &#8596; <%# Eval("ShopB") %></strong>
-                                    <div style="font:11.5px var(--mono); color:var(--muted);"><%# Eval("Cluster") %> &bull; <%# Eval("ConnId") %></div>
+                                    <div class="row-meta" data-conn-status='<%# Eval("Status").ToString().Trim().ToLower() == "active" ? "active" : (Eval("Status").ToString().Trim().ToLower() == "blocked" ? "blocked" : "pending") %>'>
+                                        <strong style="font-size:14px; color:var(--ink);"><%# Eval("ShopA") %> &#8596; <%# Eval("ShopB") %></strong>
+                                        <div style="font:11.5px var(--mono); color:var(--muted);"><%# Eval("Cluster") %> &bull; <%# Eval("ConnCode") %></div>
+                                    </div>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
                             <asp:TemplateField HeaderText="Connection Status">
                                 <ItemTemplate>
-                                    <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                        <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                    <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
+                                        <span class="badge-dot"></span> <%# Eval("Status") %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -124,8 +125,8 @@
                             <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                 <ItemTemplate>
                                     <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                        <asp:LinkButton ID="lbApproveConn" runat="server" CommandName="ApproveConn" CommandArgument='<%# Eval("ConnId") %>' Visible='<%# Eval("FilterKey").ToString() != "active" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Approve</asp:LinkButton>
-                                        <asp:LinkButton ID="lbDisconnect" runat="server" CommandName="DisconnectConn" CommandArgument='<%# Eval("ConnId") %>' Visible='<%# Eval("FilterKey").ToString() != "blocked" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Disconnect</asp:LinkButton>
+                                        <asp:LinkButton ID="lbApproveConn" runat="server" CommandName="ApproveConn" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("Status").ToString().Trim().ToLower() != "active" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Approve</asp:LinkButton>
+                                        <asp:LinkButton ID="lbDisconnect" runat="server" CommandName="DisconnectConn" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("Status").ToString().Trim().ToLower() != "blocked" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Disconnect</asp:LinkButton>
                                     </div>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -145,8 +146,9 @@
                 this.classList.add('is-active');
                 var st = this.getAttribute('data-conn-status');
                 document.querySelectorAll('#gvConnections tbody tr').forEach(function (row) {
-                    if (!row.hasAttribute('data-conn-status')) return;
-                    row.style.display = (st === 'all' || row.getAttribute('data-conn-status') === st) ? '' : 'none';
+                    var meta = row.querySelector('.row-meta');
+                    if (!meta) return;
+                    row.style.display = (st === 'all' || meta.getAttribute('data-conn-status') === st) ? '' : 'none';
                 });
             });
         });

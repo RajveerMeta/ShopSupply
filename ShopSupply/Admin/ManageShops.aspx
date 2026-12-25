@@ -29,7 +29,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx">Overview</a>
-                    <a href="ManageShops.aspx" class="is-active">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx" class="is-active">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx">Connections</a>
                     <a href="ManageListings.aspx">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx">Requests &amp; Orders</a>
@@ -81,7 +81,6 @@
                         CssClass="shop-gridview shop-table"
                         GridLines="None"
                         ShowHeaderWhenEmpty="True"
-                        OnRowDataBound="gvShops_RowDataBound"
                         OnRowCommand="gvShops_RowCommand">
                         <HeaderStyle CssClass="gridview-header" />
                         <RowStyle CssClass="gridview-row" />
@@ -89,11 +88,11 @@
                         <Columns>
                             <asp:TemplateField HeaderText="Shop">
                                 <ItemTemplate>
-                                    <div class="product-item-cell">
-                                        <div class="product-thumb"><%# Eval("Initials") %></div>
+                                    <div class="product-item-cell row-meta" data-status='<%# Eval("VerificationStatus").ToString().Trim().ToLower() == "verified" ? "verified" : (Eval("VerificationStatus").ToString().Trim().ToLower() == "suspended" ? "suspended" : "pending") %>'>
+                                        <div class="product-thumb"><%# Eval("ShopName").ToString().Trim().Length >= 2 ? Eval("ShopName").ToString().Trim().Substring(0, 2).ToUpper() : Eval("ShopName").ToString().Trim().ToUpper() %></div>
                                         <div class="product-meta-cell">
                                             <strong><%# Eval("ShopName") %></strong>
-                                            <span><%# Eval("ShopId") %></span>
+                                            <span>SHP-<%# Eval("Id") %></span>
                                         </div>
                                     </div>
                                 </ItemTemplate>
@@ -108,7 +107,7 @@
 
                             <asp:TemplateField HeaderText="Area">
                                 <ItemTemplate>
-                                    <span><%# Eval("Area") %></span>
+                                    <span><%# Eval("City") %></span>
                                 </ItemTemplate>
                             </asp:TemplateField>
 
@@ -120,8 +119,8 @@
 
                             <asp:TemplateField HeaderText="Status">
                                 <ItemTemplate>
-                                    <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                        <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                    <span class="badge-pill" data-status='<%# Eval("VerificationStatus").ToString().Trim().ToLower() %>'>
+                                        <span class="badge-dot"></span> <%# Eval("VerificationStatus").ToString().Trim().ToLower() == "pending" ? "Pending Verification" : Eval("VerificationStatus") %>
                                     </span>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -135,9 +134,9 @@
                             <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                 <ItemTemplate>
                                     <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                        <asp:LinkButton ID="lbApprove" runat="server" CommandName="ApproveShop" CommandArgument='<%# Eval("ShopId") %>' Visible='<%# Eval("FilterKey").ToString() == "pending" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Approve</asp:LinkButton>
-                                        <asp:LinkButton ID="lbSuspend" runat="server" CommandName="SuspendShop" CommandArgument='<%# Eval("ShopId") %>' Visible='<%# Eval("FilterKey").ToString() == "verified" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Suspend</asp:LinkButton>
-                                        <asp:LinkButton ID="lbReactivate" runat="server" CommandName="ReactivateShop" CommandArgument='<%# Eval("ShopId") %>' Visible='<%# Eval("FilterKey").ToString() == "suspended" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Reactivate</asp:LinkButton>
+                                        <asp:LinkButton ID="lbApprove" runat="server" CommandName="ApproveShop" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("VerificationStatus").ToString().Trim().ToLower() != "verified" && Eval("VerificationStatus").ToString().Trim().ToLower() != "suspended" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Approve</asp:LinkButton>
+                                        <asp:LinkButton ID="lbSuspend" runat="server" CommandName="SuspendShop" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("VerificationStatus").ToString().Trim().ToLower() == "verified" %>' CssClass="btn-shop btn-shop-outline btn-shop-sm">Suspend</asp:LinkButton>
+                                        <asp:LinkButton ID="lbReactivate" runat="server" CommandName="ReactivateShop" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("VerificationStatus").ToString().Trim().ToLower() == "suspended" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Reactivate</asp:LinkButton>
                                     </div>
                                 </ItemTemplate>
                             </asp:TemplateField>
@@ -162,8 +161,9 @@
                 var q = (search ? search.value : '').trim().toLowerCase();
                 var count = 0;
                 rows.forEach(function (row) {
-                    if (!row.hasAttribute('data-status')) return;
-                    var st = row.getAttribute('data-status');
+                    var meta = row.querySelector('.row-meta');
+                    if (!meta) return;
+                    var st = meta.getAttribute('data-status');
                     var text = row.textContent.toLowerCase();
                     var show = (activeStatus === 'all' || st === activeStatus) && (!q || text.indexOf(q) !== -1);
                     row.style.display = show ? '' : 'none';

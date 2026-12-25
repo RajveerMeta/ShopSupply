@@ -1,4 +1,5 @@
 <%@ Page Title="Shop Dashboard - ShopSupply" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="Dashboard.aspx.cs" Inherits="ShopSupply.Shop.Dashboard" %>
+<%@ Register Src="~/Shop/ShopTopbar.ascx" TagPrefix="uc" TagName="ShopTopbar" %>
 
 <asp:Content ID="ContentHead" ContentPlaceHolderID="head" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/shop.css") %>" />
@@ -947,40 +948,7 @@
 <asp:Content ID="ContentMain" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <div class="shop-portal">
         
-        <!-- Shop Owner Secondary Command Topbar -->
-        <div class="shop-topbar">
-            <div class="dash-topbar-inner">
-                <div class="shop-identity">
-                    <div class="shop-avatar-badge" aria-hidden="true">GV</div>
-                    <div class="shop-identity-info">
-                        <h2>Green Valley Provisions <span class="badge-pill status-active" style="font-size:10px; padding:2px 8px;">Verified Supplier</span></h2>
-                        <p>#42 100ft Road, Indiranagar, Bengaluru &bull; GSTIN: 29AAAAA0000A1Z5</p>
-                    </div>
-                </div>
-                <div class="shop-topbar-actions">
-                    <div class="shop-badge-status">
-                        <span class="status-dot"></span> Open for Exchange
-                    </div>
-                    <a href="PostStock.aspx" class="dash-btn dash-btn-primary" style="height:36px; padding:0 14px; font-size:11.5px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>Post Stock</span>
-                    </a>
-                </div>
-            </div>
-            
-            <!-- Secondary Navigation Menu -->
-            <div class="dash-container">
-                <nav class="shop-subnav" aria-label="Shop Navigation">
-                    <a href="Dashboard.aspx" class="is-active">Dashboard</a>
-                    <a href="PostStock.aspx">Post Stock</a>
-                    <a href="MyStock.aspx">My Stock</a>
-                    <a href="Requests.aspx">Requests <span class="shop-subnav-badge">4</span></a>
-                    <a href="Notifications.aspx">Notifications <span class="shop-subnav-badge">3</span></a>
-                    <a href="Profile.aspx">My Profile</a>
-                    <a href="ShopSettings.aspx">Shop Settings</a>
-                </nav>
-            </div>
-        </div>
+        <uc:ShopTopbar ID="ShopTopbar1" runat="server" ActiveTab="Dashboard" ShowTradeStatus="true" ActionText="+ Post Stock" ActionUrl="PostStock.aspx" IsActionPrimary="true" />
 
         <div class="dash-container">
             
@@ -991,7 +959,7 @@
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         Retailer Command Center
                     </span>
-                    <h1 class="dash-page-title">Welcome back, Rajesh</h1>
+                    <h1 class="dash-page-title">Welcome back, <asp:Literal ID="litOwnerName" runat="server" /></h1>
                     <p class="dash-page-subtitle">Here is what is moving in your store today across surplus inventory, buyer trade requests, and local exchange activity.</p>
                 </div>
                 <div class="dash-header-actions">
@@ -1011,20 +979,22 @@
             </header>
 
             <!-- Low-Stock Alert Strip -->
-            <div class="shop-card" style="margin-bottom:24px; background:var(--status-pending-bg, #fff8e1); border:1px solid var(--status-pending-border, #ffe082); box-shadow:none;">
-                <div class="shop-card-body" style="padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
-                    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                        <span class="badge-pill status-pending"><span class="badge-dot"></span> LOW STOCK ALERT</span>
-                        <span style="font:700 14px var(--display, Manrope, sans-serif); color:var(--ink);">
-                            28mm Bottle Caps &mdash; 5 left
-                        </span>
-                        <span style="font:12.5px var(--mono, 'DM Mono', monospace); color:var(--status-pending-text, #b06000);">
-                            Running low? Request 15+ units from nearby shops with surplus.
-                        </span>
+            <asp:Panel ID="pnlLowStockAlert" runat="server" Visible="false">
+                <div class="shop-card" style="margin-bottom:24px; background:var(--status-pending-bg, #fff8e1); border:1px solid var(--status-pending-border, #ffe082); box-shadow:none;">
+                    <div class="shop-card-body" style="padding:14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <span class="badge-pill status-pending"><span class="badge-dot"></span> LOW STOCK ALERT</span>
+                            <span style="font:700 14px var(--display, Manrope, sans-serif); color:var(--ink);">
+                                <asp:Literal ID="litLowStockTitle" runat="server" />
+                            </span>
+                            <span style="font:12.5px var(--mono, 'DM Mono', monospace); color:var(--status-pending-text, #b06000);">
+                                <asp:Literal ID="litLowStockMessage" runat="server" />
+                            </span>
+                        </div>
+                        <a href="PostStock.aspx?mode=need" class="btn-shop btn-shop-primary btn-shop-sm">Post Need &rarr;</a>
                     </div>
-                    <a href="PostStock.aspx?mode=need" class="btn-shop btn-shop-primary btn-shop-sm">Post Need &rarr;</a>
                 </div>
-            </div>
+            </asp:Panel>
 
             <!-- 2. Statistics / KPI Metric Cards Row -->
             <section class="dash-stats-grid" aria-label="Key Performance Indicators">
@@ -1042,11 +1012,11 @@
                             </svg>
                         </div>
                     </div>
-                    <div class="dash-kpi-value">24</div>
+                    <div class="dash-kpi-value"><asp:Literal ID="litTotalStock" runat="server" Text="0" /></div>
                     <div class="dash-kpi-footer">
                         <span class="dash-kpi-trend is-up">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
-                            +3
+                            <asp:Literal ID="litWeeklyAdded" runat="server" Text="+0" />
                         </span>
                         <span>added this week</span>
                     </div>
@@ -1063,10 +1033,10 @@
                             </svg>
                         </div>
                     </div>
-                    <div class="dash-kpi-value">18</div>
+                    <div class="dash-kpi-value"><asp:Literal ID="litActiveStock" runat="server" Text="0" /></div>
                     <div class="dash-kpi-footer">
                         <span class="badge-pill status-active" style="font-size:10px; padding:1px 7px;">Ready to trade</span>
-                        <span>4 on reserve</span>
+                        <span><asp:Literal ID="litReservedStock" runat="server" Text="0 on reserve" /></span>
                     </div>
                 </article>
 
@@ -1081,10 +1051,10 @@
                             </svg>
                         </div>
                     </div>
-                    <div class="dash-kpi-value is-accent">4</div>
+                    <div class="dash-kpi-value is-accent"><asp:Literal ID="litPendingRequests" runat="server" Text="0" /></div>
                     <div class="dash-kpi-footer">
-                        <span class="badge-pill status-pending" style="font-size:10px; padding:1px 7px;">2 Incoming</span>
-                        <span>2 Outgoing</span>
+                        <span class="badge-pill status-pending" style="font-size:10px; padding:1px 7px;"><asp:Literal ID="litIncomingPending" runat="server" Text="0 Incoming" /></span>
+                        <span><asp:Literal ID="litOutgoingPending" runat="server" Text="0 Outgoing" /></span>
                     </div>
                 </article>
 
@@ -1101,10 +1071,10 @@
                             </svg>
                         </div>
                     </div>
-                    <div class="dash-kpi-value">42</div>
+                    <div class="dash-kpi-value"><asp:Literal ID="litCompletedExchanges" runat="server" Text="0" /></div>
                     <div class="dash-kpi-footer">
-                        <span class="dash-kpi-trend is-up">&#8377;1,48,500</span>
-                        <span>stock liquidated</span>
+                        <span class="dash-kpi-trend is-up"><asp:Literal ID="litCompletedAmount" runat="server" Text="&#8377;0" /></span>
+                        <span>exchange value</span>
                     </div>
                 </article>
 
@@ -1126,74 +1096,52 @@
                                 </svg>
                                 <span>Stock Turnover &amp; Performance</span>
                             </h3>
-                            <span class="shop-card-badge">Last 30 Days</span>
+                            <span class="shop-card-badge">Live Inventory</span>
                         </div>
                         <div class="dash-card-body">
                             <p class="perf-lead-text">
-                                Your surplus inventory is turning over <strong style="color:var(--dash-ink);">3.8x faster</strong> than standard warehouse liquidation. High-velocity categories across Bengaluru stores:
+                                <asp:Literal ID="litTurnoverLead" runat="server" />
                             </p>
                             
                             <!-- Category Performance Visual -->
                             <div class="perf-category-list">
-                                <!-- Category 1 -->
-                                <div class="perf-category-row">
-                                    <div class="perf-category-meta">
-                                        <div class="perf-category-name">
-                                            <span>Grocery &amp; Staples</span>
-                                            <span class="perf-category-subtag">(Atta, Basmati Rice, Pulses, Sunflower Oils)</span>
+                                <asp:DataList ID="dlCategoryPerformance" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="dl-contents">
+                                    <ItemTemplate>
+                                        <div class="perf-category-row">
+                                            <div class="perf-category-meta">
+                                                <div class="perf-category-name">
+                                                    <span><%# Server.HtmlEncode(Eval("Category").ToString()) %></span>
+                                                    <span class="perf-category-subtag">(<%# Eval("ItemCount") %> listing(s))</span>
+                                                </div>
+                                                <span class="perf-category-val" style="color:var(--dash-orange);"><%# Eval("CategoryPercent") %>% Share &bull; &#8377;<%# Eval("TotalValue", "{0:N0}") %></span>
+                                            </div>
+                                            <div class="perf-progress-track">
+                                                <div class="perf-progress-fill" style='<%# "width:" + Eval("CategoryPercent") + "%; background:var(--dash-orange);" %>'></div>
+                                            </div>
                                         </div>
-                                        <span class="perf-category-val" style="color:var(--dash-orange);">58% Share &bull; &#8377;86,130</span>
-                                    </div>
-                                    <div class="perf-progress-track">
-                                        <div class="perf-progress-fill" style="width:58%; background:var(--dash-orange);"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Category 2 -->
-                                <div class="perf-category-row">
-                                    <div class="perf-category-meta">
-                                        <div class="perf-category-name">
-                                            <span>Beverages &amp; Packaged Foods</span>
-                                            <span class="perf-category-subtag">(Juices, Teas, Biscuits, Canned Goods)</span>
-                                        </div>
-                                        <span class="perf-category-val" style="color:var(--dash-ink);">24% Share &bull; &#8377;35,640</span>
-                                    </div>
-                                    <div class="perf-progress-track">
-                                        <div class="perf-progress-fill" style="width:24%; background:var(--dash-ink);"></div>
-                                    </div>
-                                </div>
-
-                                <!-- Category 3 -->
-                                <div class="perf-category-row">
-                                    <div class="perf-category-meta">
-                                        <div class="perf-category-name">
-                                            <span>Household &amp; Personal Care</span>
-                                            <span class="perf-category-subtag">(Detergents, Soaps, Cleaning Supplies)</span>
-                                        </div>
-                                        <span class="perf-category-val" style="color:var(--dash-muted);">18% Share &bull; &#8377;26,730</span>
-                                    </div>
-                                    <div class="perf-progress-track">
-                                        <div class="perf-progress-fill" style="width:18%; background:#738880;"></div>
-                                    </div>
-                                </div>
+                                    </ItemTemplate>
+                                </asp:DataList>
+                                <asp:Panel ID="pnlNoCategoryData" runat="server" Visible="false">
+                                    <p class="perf-lead-text" style="margin-bottom:0;">No stock items posted yet. Post a stock listing to view category distribution.</p>
+                                </asp:Panel>
                             </div>
 
                             <!-- Bottom Summary Metrics -->
                             <div class="perf-summary-tiles">
                                 <div class="perf-tile">
-                                    <span class="perf-tile-label">Avg. Movement Time</span>
-                                    <p class="perf-tile-number">4.2 Days</p>
-                                    <p class="perf-tile-subtext">vs 16.5d wholesale</p>
+                                    <span class="perf-tile-label">Available Stock Qty</span>
+                                    <p class="perf-tile-number"><asp:Literal ID="litTotalAvailableQty" runat="server" Text="0" /></p>
+                                    <p class="perf-tile-subtext"><asp:Literal ID="litLowStockCountText" runat="server" Text="0 low-stock items" /></p>
                                 </div>
                                 <div class="perf-tile">
-                                    <span class="perf-tile-label">Surplus Recovery</span>
-                                    <p class="perf-tile-number" style="color:var(--dash-success);">92.4%</p>
-                                    <p class="perf-tile-subtext">&#8377;1,48,500 recovered</p>
+                                    <span class="perf-tile-label">Approved Requests</span>
+                                    <p class="perf-tile-number" style="color:var(--dash-success);"><asp:Literal ID="litApprovedRequests" runat="server" Text="0" /></p>
+                                    <p class="perf-tile-subtext"><asp:Literal ID="litTotalRequestsSub" runat="server" Text="0 total requests" /></p>
                                 </div>
                                 <div class="perf-tile">
-                                    <span class="perf-tile-label">Trade Partners</span>
-                                    <p class="perf-tile-number">19 Shops</p>
-                                    <p class="perf-tile-subtext">Within 10 km radius</p>
+                                    <span class="perf-tile-label">Rejected Requests</span>
+                                    <p class="perf-tile-number"><asp:Literal ID="litRejectedRequests" runat="server" Text="0" /></p>
+                                    <p class="perf-tile-subtext">Incoming &amp; outgoing</p>
                                 </div>
                             </div>
                         </div>
@@ -1212,7 +1160,7 @@
                                 <span>Recent Incoming Stock Requests</span>
                             </h3>
                             <a href="Requests.aspx" class="dash-card-action">
-                                <span>View All (4)</span>
+                                <span>View All (<asp:Literal ID="litViewAllRequestsCount" runat="server" Text="0" />)</span>
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                             </a>
                         </div>
@@ -1234,13 +1182,13 @@
                                     <asp:TemplateField HeaderText="Product &bull; Surplus Lot" HeaderStyle-Width="30%">
                                         <ItemTemplate>
                                             <div class="dash-prod-cell">
-                                                <div class="dash-prod-thumb"><%# Eval("ProductCode") %></div>
+                                                <div class="dash-prod-thumb"><%# Server.HtmlEncode(Eval("ProductName").ToString().Trim().Length >= 2 ? Eval("ProductName").ToString().Trim().Substring(0, 2).ToUpper() : "ST") %></div>
                                                 <div class="dash-prod-details">
-                                                    <strong><%# Eval("ProductName") %></strong>
+                                                    <strong><%# Server.HtmlEncode(Eval("ProductName").ToString()) %></strong>
                                                     <div class="dash-prod-meta">
-                                                        <span><%# Eval("SKU") %></span>
+                                                        <span><%# Server.HtmlEncode(Eval("ProductCode") != DBNull.Value && Eval("ProductCode").ToString() != "" ? Eval("ProductCode").ToString() : Eval("RequestCode").ToString()) %></span>
                                                         <span>&bull;</span>
-                                                        <span><%# Eval("RequestedQty") %></span>
+                                                        <span><%# Eval("RequestedQty") %> <%# Server.HtmlEncode(Eval("Unit").ToString()) %> requested</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1250,11 +1198,11 @@
                                     <asp:TemplateField HeaderText="Requester Store" HeaderStyle-Width="25%">
                                         <ItemTemplate>
                                             <div class="dash-requester-details">
-                                                <strong><%# Eval("RequesterName") %></strong>
+                                                <strong><%# Server.HtmlEncode(Eval("RequesterName").ToString()) %></strong>
                                                 <div class="dash-requester-sub">
-                                                    <span><%# Eval("Location") %></span>
+                                                    <span><%# Server.HtmlEncode(Eval("RequesterCity") != DBNull.Value && Eval("RequesterCity").ToString() != "" ? Eval("RequesterCity").ToString() : "Local Shop") %></span>
                                                     <span class="dash-rating-pill">
-                                                        <%# Eval("Rating") %>
+                                                        <%# Eval("RequesterRating", "{0:0.0}") %>
                                                         <svg width="10" height="10" viewBox="0 0 24 24" fill="#b45309" stroke="#b45309" stroke-width="1" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                                                     </span>
                                                 </div>
@@ -1265,24 +1213,24 @@
                                     <asp:TemplateField HeaderText="Qty &bull; Proposed Price" HeaderStyle-Width="20%">
                                         <ItemTemplate>
                                             <div class="dash-price-details">
-                                                <strong><%# Eval("ProposedTotal") %></strong>
-                                                <span><%# Eval("UnitPriceNote") %></span>
+                                                <strong>&#8377;<%# Eval("OfferedAmount", "{0:N0}") %></strong>
+                                                <span>&#8377;<%# Eval("UnitRate", "{0:0.##}") %> / <%# Server.HtmlEncode(Eval("Unit").ToString()) %></span>
                                             </div>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
                                     <asp:TemplateField HeaderText="Status" HeaderStyle-Width="12%">
                                         <ItemTemplate>
-                                            <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                                <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                            <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
+                                                <span class="badge-dot"></span> <%# Server.HtmlEncode(Eval("Status").ToString()) %>
                                             </span>
                                         </ItemTemplate>
                                     </asp:TemplateField>
 
                                     <asp:TemplateField HeaderText="Action" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right" HeaderStyle-Width="13%">
                                         <ItemTemplate>
-                                            <a href='<%# "RequestDetails.aspx?id=" + Eval("RequestId") %>' class="dash-table-btn">
-                                                <span><%# Eval("ActionText") %></span>
+                                            <a href='<%# "RequestDetails.aspx?id=" + Eval("Id") %>' class="dash-table-btn">
+                                                <span><%# Eval("Status").ToString().Trim().ToLower() == "pending" ? "Review" : "Details" %></span>
                                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                                             </a>
                                         </ItemTemplate>
@@ -1308,47 +1256,25 @@
                         </div>
                         <div class="dash-card-body">
                             <div class="dash-timeline">
-                                <!-- Activity 1 -->
-                                <div class="dash-timeline-item">
-                                    <div class="dash-timeline-node is-primary" title="Surplus Stock Listed">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                    </div>
-                                    <div class="dash-timeline-content">
-                                        <p class="dash-timeline-title">Listed 120 packets of Fortune Sunflower Oil 1L at &#8377;118/pkt (12.6% below MRP).</p>
-                                        <div class="dash-timeline-meta">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                            <span>Today at 10:15 AM &bull; Grocery &amp; Staples</span>
+                                <asp:DataList ID="dlRecentActivity" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="dl-contents">
+                                    <ItemTemplate>
+                                        <div class="dash-timeline-item">
+                                            <div class='<%# "dash-timeline-node " + (Eval("Status").ToString().Equals("Need", StringComparison.OrdinalIgnoreCase) ? "is-warning" : "is-primary") %>' title='<%# Server.HtmlEncode(Eval("Status").ToString()) %>'>
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                            </div>
+                                            <div class="dash-timeline-content">
+                                                <p class="dash-timeline-title">Posted <%# Eval("Quantity") %> <%# Server.HtmlEncode(Eval("Unit").ToString()) %> of <%# Server.HtmlEncode(Eval("ProductName").ToString()) %> (<%# Server.HtmlEncode(Eval("Status").ToString()) %>).</p>
+                                                <div class="dash-timeline-meta">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                                    <span><%# Eval("DateListed", "{0:dd MMM yyyy, hh:mm tt}") %> &bull; <%# Server.HtmlEncode(Eval("Category").ToString()) %></span>
+                                                </div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-
-                                <!-- Activity 2 -->
-                                <div class="dash-timeline-item">
-                                    <div class="dash-timeline-node is-success" title="Exchange Completed">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                    </div>
-                                    <div class="dash-timeline-content">
-                                        <p class="dash-timeline-title">Completed stock exchange #REQ-1018 with Sri Ganesh Mart. 15 bags Basmati Rice delivered.</p>
-                                        <div class="dash-timeline-meta">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                            <span>Yesterday at 4:30 PM &bull; Gate Pass #GP-8841 verified</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Activity 3 -->
-                                <div class="dash-timeline-item">
-                                    <div class="dash-timeline-node is-warning" title="Threshold Alert">
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                                    </div>
-                                    <div class="dash-timeline-content">
-                                        <p class="dash-timeline-title">Low stock threshold reached for Real Fruit Power Mixed Fruit Juice (8 cartons remaining).</p>
-                                        <div class="dash-timeline-meta">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                            <span>28 Oct 2026 &bull; Automated Inventory Monitor</span>
-                                        </div>
-                                    </div>
-                                </div>
+                                    </ItemTemplate>
+                                </asp:DataList>
+                                <asp:Panel ID="pnlNoActivity" runat="server" Visible="false">
+                                    <p class="perf-lead-text" style="margin-bottom:0;">No recent stock or exchange activity yet.</p>
+                                </asp:Panel>
                             </div>
                         </div>
                     </div>
@@ -1369,41 +1295,26 @@
                                 </svg>
                                 <span>Nearby Shopkeeper Needs</span>
                             </h3>
-                            <span class="badge-pill status-pending" style="font-size:10px;">3 Open</span>
+                            <span class="badge-pill status-pending" style="font-size:10px;"><asp:Literal ID="litNearbyNeedsCount" runat="server" Text="0 Open" /></span>
                         </div>
                         <div class="dash-card-body" style="display:flex; flex-direction:column; gap:12px;">
-                            <div style="padding:12px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
-                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                                    <strong style="font-size:13.5px; color:var(--ink);">28mm Bottle Caps</strong>
-                                    <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">NEEDED</span>
-                                </div>
-                                <div style="font:11.5px var(--mono); color:var(--muted); margin-bottom:8px;">
-                                    Shop A (Indiranagar &bull; 1.2 km) &bull; <strong style="color:var(--orange-dark);">5 left &bull; Needs 15 Caps</strong>
-                                </div>
-                                <a href="Requests.aspx?mode=fulfill&item=caps" class="btn-shop btn-shop-primary btn-shop-sm" style="width:100%; justify-content:center;">Accept &amp; Supply &rarr;</a>
-                            </div>
-
-                            <div style="padding:12px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
-                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                                    <strong style="font-size:13.5px; color:var(--ink);">500ml PET Bottles</strong>
-                                    <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">NEEDED</span>
-                                </div>
-                                <div style="font:11.5px var(--mono); color:var(--muted); margin-bottom:8px;">
-                                    FreshJuice Corner (HSR &bull; 3.4 km) &bull; <strong style="color:var(--orange-dark);">12 left &bull; Needs 50 Units</strong>
-                                </div>
-                                <a href="Requests.aspx?mode=fulfill&item=bottles" class="btn-shop btn-shop-outline btn-shop-sm" style="width:100%; justify-content:center;">Accept &amp; Supply &rarr;</a>
-                            </div>
-
-                            <div style="padding:12px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
-                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                                    <strong style="font-size:13.5px; color:var(--ink);">Roasted Coffee Beans</strong>
-                                    <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">NEEDED</span>
-                                </div>
-                                <div style="font:11.5px var(--mono); color:var(--muted); margin-bottom:8px;">
-                                    Daily Brew Shop (0.9 km) &bull; <strong style="color:var(--orange-dark);">2 kg left &bull; Needs 15 kg</strong>
-                                </div>
-                                <a href="Requests.aspx?mode=fulfill&item=coffee" class="btn-shop btn-shop-outline btn-shop-sm" style="width:100%; justify-content:center;">Accept &amp; Supply &rarr;</a>
-                            </div>
+                            <asp:DataList ID="dlNearbyNeeds" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="dl-contents">
+                                <ItemTemplate>
+                                    <div style="padding:12px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                                            <strong style="font-size:13.5px; color:var(--ink);"><%# Server.HtmlEncode(Eval("ProductName").ToString()) %></strong>
+                                            <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">NEEDED</span>
+                                        </div>
+                                        <div style="font:11.5px var(--mono); color:var(--muted); margin-bottom:8px;">
+                                            <%# Server.HtmlEncode(Eval("ShopName").ToString()) %><%# Eval("City") != DBNull.Value && Eval("City").ToString() != "" ? " (" + Server.HtmlEncode(Eval("City").ToString()) + ")" : "" %> &bull; <strong style="color:var(--orange-dark);">Needs <%# Eval("Quantity") %> <%# Server.HtmlEncode(Eval("Unit").ToString()) %></strong>
+                                        </div>
+                                        <a href='<%# "StockDetails.aspx?id=" + Eval("Id") %>' class="btn-shop btn-shop-outline btn-shop-sm" style="width:100%; justify-content:center;">Accept &amp; Supply &rarr;</a>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:DataList>
+                            <asp:Panel ID="pnlNoNearbyNeeds" runat="server" Visible="false">
+                                <p class="perf-lead-text" style="margin-bottom:0;">No open nearby shopkeeper needs right now.</p>
+                            </asp:Panel>
                         </div>
                     </div>
                     
@@ -1452,8 +1363,8 @@
                                             </svg>
                                         </div>
                                         <div class="dash-quick-text">
-                                            <strong>Manage My Stock (24)</strong>
-                                            <span>24 items listed &bull; 18 active</span>
+                                            <strong>Manage My Stock (<asp:Literal ID="litQuickStockCount" runat="server" Text="0" />)</strong>
+                                            <span><asp:Literal ID="litQuickStockMeta" runat="server" Text="0 items listed &bull; 0 active" /></span>
                                         </div>
                                     </div>
                                     <svg class="dash-quick-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1472,7 +1383,7 @@
                                         </div>
                                         <div class="dash-quick-text">
                                             <strong>Review Exchange Requests</strong>
-                                            <span>4 open proposals &bull; 2 pending action</span>
+                                            <span><asp:Literal ID="litQuickRequestMeta" runat="server" Text="0 open proposals &bull; 0 pending action" /></span>
                                         </div>
                                     </div>
                                     <svg class="dash-quick-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1489,7 +1400,7 @@
                                         </div>
                                         <div class="dash-quick-text">
                                             <strong>View Shop Profile &amp; GSTIN</strong>
-                                            <span>GSTIN 29AAAAA0000A1Z5 &bull; Indiranagar</span>
+                                            <span><asp:Literal ID="litQuickProfileMeta" runat="server" /></span>
                                         </div>
                                     </div>
                                     <svg class="dash-quick-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -1509,41 +1420,27 @@
                                 <span>Recent Alerts</span>
                             </h3>
                             <a href="Notifications.aspx" class="dash-card-action">
-                                <span>View All (3)</span>
+                                <span>View All (<asp:Literal ID="litViewAllAlertsCount" runat="server" Text="0" />)</span>
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                             </a>
                         </div>
                         <div class="dash-card-body">
                             <div class="dash-alerts-stack">
-                                <!-- Alert 1 -->
-                                <div class="dash-alert-card">
-                                    <h4 class="dash-alert-title">New trade proposal received</h4>
-                                    <p class="dash-alert-desc">Kaveri Supermarket wants 30 pkts Fortune Oil @ &#8377;115/pkt.</p>
-                                    <div class="dash-alert-meta" style="color:var(--dash-orange);">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                        <span>25 mins ago &bull; Immediate Action Required</span>
-                                    </div>
-                                </div>
-
-                                <!-- Alert 2 -->
-                                <div class="dash-alert-card is-success">
-                                    <h4 class="dash-alert-title">Outgoing request accepted</h4>
-                                    <p class="dash-alert-desc">Balaji Traders confirmed 100 pkts salt. Handover gate pass ready.</p>
-                                    <div class="dash-alert-meta" style="color:var(--dash-success);">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                        <span>2 hours ago &bull; Ready for Pickup</span>
-                                    </div>
-                                </div>
-
-                                <!-- Alert 3 -->
-                                <div class="dash-alert-card is-neutral">
-                                    <h4 class="dash-alert-title">Benchmark rate update</h4>
-                                    <p class="dash-alert-desc">Basmati Rice exchange pricing updated in Bengaluru East zone.</p>
-                                    <div class="dash-alert-meta" style="color:var(--dash-muted);">
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                        <span>Yesterday &bull; Market Trend</span>
-                                    </div>
-                                </div>
+                                <asp:DataList ID="dlRecentAlerts" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="dl-contents">
+                                    <ItemTemplate>
+                                        <div class='<%# "dash-alert-card " + (Convert.ToBoolean(Eval("IsRead")) ? "is-neutral" : "") %>'>
+                                            <h4 class="dash-alert-title"><%# Server.HtmlEncode(Eval("Title").ToString()) %></h4>
+                                            <p class="dash-alert-desc"><%# Server.HtmlEncode(Eval("Message").ToString()) %></p>
+                                            <div class="dash-alert-meta" style="color:var(--dash-muted);">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                                <span><%# Eval("CreatedAt", "{0:dd MMM yyyy, hh:mm tt}") %> &bull; <%# Server.HtmlEncode(Eval("Category").ToString()) %></span>
+                                            </div>
+                                        </div>
+                                    </ItemTemplate>
+                                </asp:DataList>
+                                <asp:Panel ID="pnlNoAlerts" runat="server" Visible="false">
+                                    <p class="perf-lead-text" style="margin-bottom:0;">No recent notifications.</p>
+                                </asp:Panel>
                             </div>
                         </div>
                     </div>
@@ -1556,7 +1453,7 @@
                                 <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path>
                             </svg>
                         </div>
-                        <div class="dash-trust-score">4.9 / 5.0</div>
+                        <div class="dash-trust-score"><asp:Literal ID="litTrustScore" runat="server" /></div>
                         <div class="dash-trust-stars" aria-label="5 star rating">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="#ff5b2b" stroke="#ff5b2b" stroke-width="1" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="#ff5b2b" stroke="#ff5b2b" stroke-width="1" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
@@ -1566,7 +1463,7 @@
                         </div>
                         <h4 style="font:700 16px var(--display, Manrope, sans-serif); color:#ffffff; margin:0 0 8px;">Shop Trust &amp; Reliability Score</h4>
                         <p class="dash-trust-desc">
-                            100% On-Time Handover Rate &bull; FSSAI &amp; GSTIN Confirmed &bull; 42 Completed Local Exchanges
+                            <asp:Literal ID="litTrustSummary" runat="server" />
                         </p>
                         <span class="dash-trust-badge">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>

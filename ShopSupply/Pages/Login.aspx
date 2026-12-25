@@ -136,6 +136,14 @@
             border-bottom-color: var(--orange, #ff5b2b);
         }
 
+        .login-field-error {
+            display: block;
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
         .login-submit {
             width: 100%;
             height: 50px;
@@ -231,29 +239,26 @@
                 
                 <div class="login-form-group">
                     <asp:Label ID="lblEmail" runat="server" AssociatedControlID="txtEmail" CssClass="login-label">Email address</asp:Label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control login-input" TextMode="Email" placeholder="Enter your email address"></asp:TextBox>
+                    <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control login-input" TextMode="Email" MaxLength="150" placeholder="Enter your email address"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="LoginGroup" Display="Dynamic" CssClass="login-field-error" ErrorMessage="Please enter your email." />
+                    <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail" ValidationGroup="LoginGroup" Display="Dynamic" CssClass="login-field-error" ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" ErrorMessage="Please enter a valid email address." />
                 </div>
 
                 <div class="login-form-group">
                     <asp:Label ID="lblPassword" runat="server" AssociatedControlID="txtPassword" CssClass="login-label">Password</asp:Label>
-                    <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control login-input" TextMode="Password" placeholder="Enter your password"></asp:TextBox>
+                    <asp:TextBox ID="txtPassword" runat="server" CssClass="form-control login-input" TextMode="Password" MaxLength="255" placeholder="Enter your password"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvPassword" runat="server" ControlToValidate="txtPassword" ValidationGroup="LoginGroup" Display="Dynamic" CssClass="login-field-error" ErrorMessage="Please enter your password." />
                 </div>
 
                 <div class="login-options">
                     <div class="login-remember">
                         <asp:CheckBox ID="chkRemember" runat="server" Text="Remember me" />
                     </div>
-                    <asp:HyperLink ID="lnkForgotPassword" runat="server" CssClass="login-link" NavigateUrl="~/Pages/ForgotPassword.aspx">Forgot password?</asp:HyperLink>
                 </div>
 
                 <asp:Label ID="lblLoginError" runat="server" ForeColor="Red" Visible="false" style="display:block; font-size:13.5px; font-weight:600; text-align:center;"></asp:Label>
 
-                <asp:Button ID="btnLogin" runat="server" Text="SIGN IN &rarr;" CssClass="btn login-submit" OnClick="btnLogin_Click" />
-
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;">
-                    <asp:Button ID="btnDemoShop" runat="server" Text="Demo Shopkeeper" CssClass="login-submit" style="margin-top:0; height:42px; font-size:11.5px; background:var(--orange,#ff5b2b);" OnClick="btnDemoShop_Click" CausesValidation="false" />
-                    <asp:Button ID="btnDemoAdmin" runat="server" Text="Demo Admin" CssClass="login-submit" style="margin-top:0; height:42px; font-size:11.5px; background:#31504a;" OnClick="btnDemoAdmin_Click" CausesValidation="false" />
-                </div>
+                <asp:Button ID="btnLogin" runat="server" Text="SIGN IN &rarr;" CssClass="btn login-submit" ValidationGroup="LoginGroup" OnClick="btnLogin_Click" />
 
             </div>
 

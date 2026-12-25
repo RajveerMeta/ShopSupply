@@ -1443,3 +1443,150 @@
         padding: 1.5rem;
     }
 }
+
+.shop-alert {
+    margin-bottom: 1.25rem;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font: 600 13.5px var(--body, sans-serif);
+}
+
+.shop-alert-success {
+    background: var(--status-active-bg);
+    color: var(--status-active-text);
+    border: 1px solid var(--status-active-border);
+}
+
+.shop-alert-error {
+    background: var(--status-rejected-bg);
+    color: var(--status-rejected-text);
+    border: 1px solid var(--status-rejected-border);
+}
+
+.step-pill {
+    padding: 8px 6px;
+    border-radius: 6px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font: 600 11px var(--mono);
+}
+
+.step-pill-done {
+    background: var(--status-active-bg);
+    border: 1px solid var(--status-active-border);
+    color: var(--status-active-text);
+    font-weight: 700;
+}
+
+.step-pill-declined {
+    background: var(--status-rejected-bg);
+    border: 1px solid var(--status-rejected-border);
+    color: var(--status-rejected-text);
+    font-weight: 700;
+}
+
+/* Data-attribute status pills */
+.badge-pill[data-status="active"],
+.badge-pill[data-status="verified"],
+.badge-pill[data-status="accepted"],
+.badge-pill[data-status="approved"],
+.badge-pill[data-status="completed"],
+.badge-pill[data-status="resolved"],
+.badge-pill[data-status="closed"],
+.badge-pill[data-status="surplus"],
+.badge-pill[data-status="surplus order"],
+.badge-pill[data-status="exchange"] {
+    background: var(--status-active-bg);
+    color: var(--status-active-text);
+    border-color: var(--status-active-border);
+}
+
+.badge-pill[data-status="pending"],
+.badge-pill[data-status="pending verification"],
+.badge-pill[data-status="need"],
+.badge-pill[data-status="need fulfillment"],
+.badge-pill[data-status="request"] {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-text);
+    border-color: var(--status-pending-border);
+}
+
+.badge-pill[data-status="reserved"],
+.badge-pill[data-status="dispatched"],
+.badge-pill[data-status="inventory"],
+.badge-pill[data-status="lowstock"] {
+    background: var(--status-reserved-bg);
+    color: var(--status-reserved-text);
+    border-color: var(--status-reserved-border);
+}
+
+.badge-pill[data-status="rejected"],
+.badge-pill[data-status="declined"],
+.badge-pill[data-status="suspended"],
+.badge-pill[data-status="blocked"],
+.badge-pill[data-status="disputed"],
+.badge-pill[data-status="flagged"],
+.badge-pill[data-status="removed"] {
+    background: var(--status-rejected-bg);
+    color: var(--status-rejected-text);
+    border-color: var(--status-rejected-border);
+}
+
+.badge-pill[data-status="low"],
+.badge-pill[data-status="low stock"] {
+    background: #fdf1e8;
+    color: #b54708;
+    border-color: #fedf89;
+}
+
+.badge-pill[data-status="paused"],
+.badge-pill[data-status="inactive"],
+.badge-pill[data-status="expired"] {
+    background: #f3f4f6;
+    color: #4b5563;
+    border-color: #d1d5db;
+}
+
+/* Admin dashboard live match cards */
+.match-card {
+    padding: 12px 14px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--orange);
+    border-radius: var(--radius-sm);
+}
+
+.match-card[data-status="accepted"],
+.match-card[data-status="approved"],
+.match-card[data-status="completed"],
+.match-card[data-status="resolved"] {
+    border-left-color: var(--status-active-text);
+}
+
+.match-card[data-status="dispatched"] {
+    border-left-color: var(--status-reserved-text);
+}
+
+.match-card[data-status="declined"],
+.match-card[data-status="rejected"],
+.match-card[data-status="disputed"] {
+    border-left-color: var(--status-rejected-text);
+}
+
+/* Notifications icon via data-cat */
+.notification-icon-box::before {
+    content: "\1F514";
+}
+
+.notification-item[data-cat="request"] .notification-icon-box::before {
+    content: "\1F4E6";
+}
+
+.notification-item[data-cat="exchange"] .notification-icon-box::before {
+    content: "\2714";
+}
+
+.notification-item[data-cat="inventory"] .notification-icon-box::before {
+    content: "\26A0";
+}

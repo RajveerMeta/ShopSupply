@@ -2,6 +2,7 @@ namespace ShopSupply.Admin
 {
     public partial class Settings
     {
+        protected global::System.Web.UI.WebControls.Literal litPendingShopBadge;
         protected global::System.Web.UI.WebControls.Label lblSettingsSaved;
         protected global::System.Web.UI.WebControls.CheckBox chkRequireGstin;
         protected global::System.Web.UI.WebControls.CheckBox chkManualApproval;

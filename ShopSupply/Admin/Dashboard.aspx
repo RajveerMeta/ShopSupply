@@ -50,7 +50,7 @@
             <div class="shop-container">
                 <nav class="shop-subnav" aria-label="Admin Navigation">
                     <a href="Dashboard.aspx" class="is-active">Overview</a>
-                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge">4</span></a>
+                    <a href="ManageShops.aspx">Shopkeepers <span class="shop-subnav-badge"><asp:Literal ID="litPendingShopBadge" runat="server" Text="0" /></span></a>
                     <a href="Connections.aspx">Connections</a>
                     <a href="ManageListings.aspx">Needs &amp; Surplus</a>
                     <a href="ManageRequests.aspx">Requests &amp; Orders</a>
@@ -85,7 +85,7 @@
                     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                         <span class="badge-pill status-pending"><span class="badge-dot"></span> ACTION QUEUE</span>
                         <span style="font:700 14px var(--display); color:var(--ink);">
-                            4 shops awaiting GSTIN verification &bull; 1 disputed exchange requiring review
+                            <asp:Literal ID="litActionQueue" runat="server" Text="0 shops awaiting verification" />
                         </span>
                     </div>
                     <div style="display:flex; gap:10px;">
@@ -100,32 +100,32 @@
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.25rem;">
                         <span style="font:600 11px var(--mono); text-transform:uppercase; color:var(--muted); letter-spacing:.06em;">Verified Shops</span>
-                        <div style="font:800 32px var(--display); color:var(--ink); margin:6px 0 4px;">512</div>
-                        <span style="font:11.5px var(--mono); color:var(--status-active-text);">+14 verified this week</span>
+                        <div style="font:800 32px var(--display); color:var(--ink); margin:6px 0 4px;"><asp:Literal ID="litVerifiedShops" runat="server" Text="0" /></div>
+                        <span style="font:11.5px var(--mono); color:var(--status-active-text);"><asp:Literal ID="litVerifiedSub" runat="server" Text="0 pending verification" /></span>
                     </div>
                 </div>
 
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.25rem;">
                         <span style="font:600 11px var(--mono); text-transform:uppercase; color:var(--muted); letter-spacing:.06em;">Active Low-Stock Needs</span>
-                        <div style="font:800 32px var(--display); color:var(--orange); margin:6px 0 4px;">38</div>
-                        <span style="font:11.5px var(--mono); color:var(--status-pending-text);">12 urgent same-day needs</span>
+                        <div style="font:800 32px var(--display); color:var(--orange); margin:6px 0 4px;"><asp:Literal ID="litActiveNeeds" runat="server" Text="0" /></div>
+                        <span style="font:11.5px var(--mono); color:var(--status-pending-text);"><asp:Literal ID="litUrgentNeedsSub" runat="server" Text="0 urgent same-day needs" /></span>
                     </div>
                 </div>
 
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.25rem;">
                         <span style="font:600 11px var(--mono); text-transform:uppercase; color:var(--muted); letter-spacing:.06em;">Surplus Listings</span>
-                        <div style="font:800 32px var(--display); color:var(--ink); margin:6px 0 4px;">248</div>
-                        <span style="font:11.5px var(--mono); color:var(--muted);">Across 7 local categories</span>
+                        <div style="font:800 32px var(--display); color:var(--ink); margin:6px 0 4px;"><asp:Literal ID="litSurplusListings" runat="server" Text="0" /></div>
+                        <span style="font:11.5px var(--mono); color:var(--muted);"><asp:Literal ID="litCategoriesSub" runat="server" Text="Across 0 active categories" /></span>
                     </div>
                 </div>
 
                 <div class="shop-card" style="box-shadow:none;">
                     <div class="shop-card-body" style="padding:1.25rem;">
                         <span style="font:600 11px var(--mono); text-transform:uppercase; color:var(--muted); letter-spacing:.06em;">Fulfillment Rate (%)</span>
-                        <div style="font:800 32px var(--display); color:var(--status-active-text); margin:6px 0 4px;">96.4%</div>
-                        <span style="font:11.5px var(--mono); color:var(--muted);">1,420 exchanges completed</span>
+                        <div style="font:800 32px var(--display); color:var(--status-active-text); margin:6px 0 4px;"><asp:Literal ID="litFulfillmentRate" runat="server" Text="0%" /></div>
+                        <span style="font:11.5px var(--mono); color:var(--muted);"><asp:Literal ID="litCompletedExchangesSub" runat="server" Text="0 exchanges fulfilled" /></span>
                     </div>
                 </div>
             </section>
@@ -153,25 +153,25 @@
                                 <asp:TemplateField HeaderText="Shop &amp; Area">
                                     <ItemTemplate>
                                         <div class="product-item-cell">
-                                            <div class="product-thumb"><%# Eval("Initials") %></div>
+                                            <div class="product-thumb"><%# Eval("ShopName").ToString().Trim().Length >= 2 ? Eval("ShopName").ToString().Trim().Substring(0, 2).ToUpper() : Eval("ShopName").ToString().Trim().ToUpper() %></div>
                                             <div class="product-meta-cell">
                                                 <strong><%# Eval("ShopName") %></strong>
-                                                <span><%# Eval("Area") %> &bull; <%# Eval("GSTIN") %></span>
+                                                <span><%# Eval("City") %> &bull; <%# Eval("GSTIN") %></span>
                                             </div>
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Status">
                                     <ItemTemplate>
-                                        <span class='badge-pill status-<%# Eval("StatusClass") %>'>
-                                            <span class="badge-dot"></span> <%# Eval("StatusText") %>
+                                        <span class="badge-pill" data-status='<%# Eval("VerificationStatus").ToString().Trim().ToLower() %>'>
+                                            <span class="badge-dot"></span> <%# Eval("VerificationStatus") %>
                                         </span>
                                     </ItemTemplate>
                                 </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Actions" HeaderStyle-CssClass="text-right" ItemStyle-HorizontalAlign="Right">
                                     <ItemTemplate>
                                         <div style="display:flex; gap:6px; justify-content:flex-end;">
-                                            <asp:LinkButton ID="lbApprove" runat="server" CommandName="ApproveShop" CommandArgument='<%# Eval("ShopId") %>' Visible='<%# Eval("StatusClass").ToString() == "pending" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Approve</asp:LinkButton>
+                                            <asp:LinkButton ID="lbApprove" runat="server" CommandName="ApproveShop" CommandArgument='<%# Eval("Id") %>' Visible='<%# Eval("VerificationStatus").ToString().Trim().ToLower() == "pending" %>' CssClass="btn-shop btn-shop-primary btn-shop-sm">Approve</asp:LinkButton>
                                             <a href="ManageShops.aspx" class="btn-shop btn-shop-outline btn-shop-sm">Review</a>
                                         </div>
                                     </ItemTemplate>
@@ -188,35 +188,22 @@
                         <a href="ManageRequests.aspx" class="btn-shop btn-shop-outline btn-shop-sm">View All &rarr;</a>
                     </div>
                     <div class="shop-card-body" style="display:flex; flex-direction:column; gap:12px;">
-                        <div style="padding:12px 14px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--status-active-text); border-radius:var(--radius-sm);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                                <strong style="font-size:13.5px; color:var(--ink);">Kaveri Supermarket: 5 caps left, Needs 15</strong>
-                                <span class="badge-pill status-active" style="font-size:10px; padding:2px 8px;">ACCEPTED</span>
-                            </div>
-                            <div style="font:11.5px var(--mono); color:var(--muted);">
-                                &rarr; Accepted by <strong>Shop B Packaging</strong> (40 surplus) &bull; 12 mins ago
-                            </div>
-                        </div>
-
-                        <div style="padding:12px 14px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--orange); border-radius:var(--radius-sm);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                                <strong style="font-size:13.5px; color:var(--ink);">FreshJuice Corner: 12 left, Needs 50 PET Bottles</strong>
-                                <span class="badge-pill status-pending" style="font-size:10px; padding:2px 8px;">MATCHING</span>
-                            </div>
-                            <div style="font:11.5px var(--mono); color:var(--muted);">
-                                &rarr; Broadcasted to 6 nearby packaging suppliers &bull; HSR Layout
-                            </div>
-                        </div>
-
-                        <div style="padding:12px 14px; background:var(--cream); border:1px solid var(--line); border-left:3px solid var(--status-reserved-text); border-radius:var(--radius-sm);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                                <strong style="font-size:13.5px; color:var(--ink);">Daily Brew Shop: 2 kg left, Needs 15 kg Coffee</strong>
-                                <span class="badge-pill status-reserved" style="font-size:10px; padding:2px 8px;">DISPATCHED</span>
-                            </div>
-                            <div style="font:11.5px var(--mono); color:var(--muted);">
-                                &rarr; Fulfilled by <strong>Cafe Wholesale Hub</strong> &bull; 0.9 km away
-                            </div>
-                        </div>
+                        <asp:DataList ID="dlLiveMatches" runat="server" RepeatLayout="Flow" RepeatDirection="Horizontal" CssClass="dl-contents">
+                            <ItemTemplate>
+                                <div class="match-card" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>'>
+                                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                                        <strong style="font-size:13.5px; color:var(--ink);"><%# Eval("RequesterShop") %>: <%# Eval("RequestedQty") %> <%# Eval("Unit") %> &bull; <%# Eval("ProductName") %></strong>
+                                        <span class="badge-pill" data-status='<%# Eval("Status").ToString().Trim().ToLower() %>' style="font-size:10px; padding:2px 8px;"><%# Eval("Status").ToString().ToUpper() %></span>
+                                    </div>
+                                    <div style="font:11.5px var(--mono); color:var(--muted);">
+                                        &rarr; Supplier: <strong><%# Eval("SellerShop") %></strong> &bull; <%# Eval("RequesterCity") %> &bull; <%# Eval("RequestCode") %>
+                                    </div>
+                                </div>
+                            </ItemTemplate>
+                        </asp:DataList>
+                        <asp:Panel ID="pnlNoMatches" runat="server" Visible="false">
+                            <p style="font:13px var(--sans); color:var(--muted); margin:0;">No exchange matches recorded yet.</p>
+                        </asp:Panel>
                     </div>
                 </div>
 

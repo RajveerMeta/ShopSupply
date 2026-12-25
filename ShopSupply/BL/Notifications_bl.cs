@@ -5,7 +5,6 @@ using System.Web;
 using System.Data.SqlClient;
 using System.Data;
 using System.Configuration;
-using ShopSupply.DAL;
 
 namespace ShopSupply
 {
@@ -16,7 +15,7 @@ namespace ShopSupply
         SqlDataAdapter da;
         DataSet ds;
 
-        string s = DBConnection.ConnectionString;
+        string s = ConfigurationManager.ConnectionStrings["db"].ConnectionString;
 
         public SqlConnection getcon()
         {
@@ -25,79 +24,52 @@ namespace ShopSupply
             return con;
         }
 
-        public void insert(int userId, string title, string msg, string cat, int relatedId)
-        {
-            cmd = new SqlCommand("insert into Notifications_TBL(UserId,Title,Message,Category,RelatedId,IsRead,CreatedAt) values('" + userId + "','" + title + "','" + msg + "','" + cat + "','" + relatedId + "',0,getdate())", con);
-            cmd.ExecuteNonQuery();
-        }
-
-        public void insert(int userId, string title, string msg, string cat)
-        {
-            cmd = new SqlCommand("insert into Notifications_TBL(UserId,Title,Message,Category,IsRead,CreatedAt) values('" + userId + "','" + title + "','" + msg + "','" + cat + "',0,getdate())", con);
-            cmd.ExecuteNonQuery();
-        }
-
-        public DataSet select()
-        {
-            da = new SqlDataAdapter("select * from Notifications_TBL order by Id desc", con);
-            ds = new DataSet();
-            da.Fill(ds);
-            return ds;
-        }
-
-        public DataSet selectById(int id)
-        {
-            da = new SqlDataAdapter("select * from Notifications_TBL where Id='" + id + "'", con);
-            ds = new DataSet();
-            da.Fill(ds);
-            return ds;
-        }
-
         public DataSet selectByUserId(int userId)
         {
-            da = new SqlDataAdapter("select * from Notifications_TBL where UserId='" + userId + "' order by Id desc", con);
+            da = new SqlDataAdapter("select Id, UserId, Title, Message, Category, RelatedId, IsRead, CreatedAt from Notifications_TBL where UserId='" + userId + "' order by Id desc", con);
             ds = new DataSet();
             da.Fill(ds);
             return ds;
         }
 
-        public DataSet selectUnreadByUserId(int userId)
+        public DataSet selectTopByUserId(int userId)
         {
-            da = new SqlDataAdapter("select * from Notifications_TBL where UserId='" + userId + "' and IsRead=0 order by Id desc", con);
+            da = new SqlDataAdapter("select top 3 Id,UserId,Title,Message,Category,RelatedId,IsRead,CreatedAt from Notifications_TBL where UserId='" + userId + "' order by Id desc", con);
             ds = new DataSet();
             da.Fill(ds);
             return ds;
         }
 
-        public DataSet selectByCategory(int userId, string cat)
+        public void markRead(int notifId, int userId)
         {
-            da = new SqlDataAdapter("select * from Notifications_TBL where UserId='" + userId + "' and Category='" + cat + "' order by Id desc", con);
-            ds = new DataSet();
-            da.Fill(ds);
-            return ds;
-        }
-
-        public void markAsRead(int id)
-        {
-            cmd = new SqlCommand("update Notifications_TBL set IsRead=1 where Id='" + id + "'", con);
+            cmd = new SqlCommand("update Notifications_TBL set IsRead=1 where Id='" + notifId + "' and UserId='" + userId + "'", con);
             cmd.ExecuteNonQuery();
         }
 
-        public void markAllAsRead(int userId)
+        public void markAllRead(int userId)
         {
             cmd = new SqlCommand("update Notifications_TBL set IsRead=1 where UserId='" + userId + "'", con);
             cmd.ExecuteNonQuery();
         }
 
-        public void delete(int id)
+        public void deleteRead(int userId)
         {
-            cmd = new SqlCommand("delete from Notifications_TBL where Id='" + id + "'", con);
+            cmd = new SqlCommand("delete from Notifications_TBL where UserId='" + userId + "' and IsRead=1", con);
             cmd.ExecuteNonQuery();
         }
 
-        public void deleteReadByUserId(int userId)
+        public int selectUnreadCount(int userId)
         {
-            cmd = new SqlCommand("delete from Notifications_TBL where UserId='" + userId + "' and IsRead=1", con);
+            cmd = new SqlCommand("select count(*) from Notifications_TBL where UserId='" + userId + "' and IsRead=0", con);
+            return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+
+        public void insertNotification(int userId, string title, string message, string category, int relatedId)
+        {
+            string sql =
+                "insert into Notifications_TBL(UserId,Title,Message,Category,RelatedId,IsRead,CreatedAt) " +
+                "values('" + userId + "','" + (title ?? "").Replace("'", "''") + "','" + (message ?? "").Replace("'", "''") + "','" + (category ?? "").Replace("'", "''") + "','" + relatedId + "',0,getdate())";
+            cmd = new SqlCommand(sql, con);
             cmd.ExecuteNonQuery();
         }
     }

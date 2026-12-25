@@ -90,6 +90,7 @@
     <Content Include="Shop\Notifications.aspx" />
     <Content Include="Shop\Profile.aspx" />
     <Content Include="Shop\ShopSettings.aspx" />
+    <Content Include="Shop\ShopTopbar.ascx" />
     <Content Include="Template\shopsupply\.serena\.gitignore" />
     <Content Include="index.html" />
     <Content Include="logo-clean.png" />
@@ -124,9 +125,9 @@
     <Compile Include="Pages\HowItWorks.aspx.designer.cs">
       <DependentUpon>HowItWorks.aspx</DependentUpon>
     </Compile>
+    <Compile Include="BL\Admin_bl.cs" />
     <Compile Include="BL\Users_bl.cs" />
     <Compile Include="BL\Stock_bl.cs" />
-    <Compile Include="DAL\DBConnection.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Shop\Dashboard.aspx.cs">
       <DependentUpon>Dashboard.aspx</DependentUpon>
@@ -246,6 +247,13 @@
     </Compile>
     <Compile Include="Shop\ShopSettings.aspx.designer.cs">
       <DependentUpon>ShopSettings.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Shop\ShopTopbar.ascx.cs">
+      <DependentUpon>ShopTopbar.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Shop\ShopTopbar.ascx.designer.cs">
+      <DependentUpon>ShopTopbar.ascx</DependentUpon>
     </Compile>
     <Compile Include="Site1.Master.cs">
       <DependentUpon>Site1.Master</DependentUpon>

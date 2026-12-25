@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -7,101 +8,82 @@ namespace ShopSupply.Admin
 {
     public partial class Connections : Page
     {
-        [Serializable]
-        public class ConnectionRecord
-        {
-            public string ConnId { get; set; }
-            public string ShopA { get; set; }
-            public string ShopB { get; set; }
-            public string Cluster { get; set; }
-            public string FilterKey { get; set; }
-            public string StatusClass { get; set; }
-            public string StatusText { get; set; }
-            public int ExchangesCount { get; set; }
-        }
+        Admin_bl admin;
+        DataSet ds;
 
-        protected void Page_Init(object sender, EventArgs e)
+        void startconn()
         {
-            if (Session["UserId"] == null)
-            {
-                Session["UserId"] = "admin_01";
-                Session["ShopName"] = "ShopSupply Admin";
-                Session["OwnerName"] = "Platform Admin";
-            }
-            if (Session["Role"] == null)
-            {
-                Session["Role"] = "Admin";
-            }
+            admin = new Admin_bl();
+            admin.getcon();
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (!IsPostBack)
+            if (Session["UserId"] == null || Session["Role"] == null || Session["Role"].ToString().Trim().ToLower() != "admin")
             {
-                BindConnections();
+                Response.Redirect("~/Pages/Login.aspx");
+                return;
             }
+
+            filldata();
+            fillgrid();
         }
 
-        private List<ConnectionRecord> GetInitialConnections()
+        void filldata()
         {
-            return new List<ConnectionRecord>
-            {
-                new ConnectionRecord { ConnId = "CON-401", ShopA = "Kaveri Supermarket", ShopB = "Shop B Packaging", Cluster = "Indiranagar ↔ Koramangala", FilterKey = "active", StatusClass = "active", StatusText = "Active", ExchangesCount = 18 },
-                new ConnectionRecord { ConnId = "CON-402", ShopA = "Green Valley Provisions", ShopB = "Daily Brew Shop", Cluster = "Indiranagar Cluster", FilterKey = "active", StatusClass = "active", StatusText = "Active", ExchangesCount = 11 },
-                new ConnectionRecord { ConnId = "CON-403", ShopA = "FreshJuice Corner", ShopB = "Shop B Packaging", Cluster = "HSR ↔ Koramangala", FilterKey = "pending", StatusClass = "pending", StatusText = "Pending", ExchangesCount = 0 },
-                new ConnectionRecord { ConnId = "CON-389", ShopA = "Omkar Traders", ShopB = "City Hypermarket", Cluster = "Whitefield Cluster", FilterKey = "blocked", StatusClass = "rejected", StatusText = "Blocked", ExchangesCount = 2 }
-            };
+            startconn();
+            litPendingShopBadge.Text = admin.selectPendingShopCount().ToString();
         }
 
-        private void BindConnections()
+        void fillgrid()
         {
-            var list = ViewState["AdminConnections"] as List<ConnectionRecord>;
-            if (list == null)
-            {
-                list = GetInitialConnections();
-                ViewState["AdminConnections"] = list;
-            }
-            gvConnections.DataSource = list;
-            gvConnections.DataBind();
-        }
+            startconn();
+            ds = admin.selectAllConnections();
 
-        protected void gvConnections_RowDataBound(object sender, GridViewRowEventArgs e)
-        {
-            if (e.Row.RowType == DataControlRowType.DataRow)
+            int activeCount = 0;
+            int pendingCount = 0;
+            List<string> clusters = new List<string>();
+
+            if (ds != null && ds.Tables.Count > 0)
             {
-                var item = e.Row.DataItem as ConnectionRecord;
-                if (item != null)
+                for (int i = 0; i < ds.Tables[0].Rows.Count; i++)
                 {
-                    e.Row.Attributes["data-conn-status"] = item.FilterKey;
+                    string st = ds.Tables[0].Rows[i]["Status"].ToString().Trim().ToLower();
+                    string cl = ds.Tables[0].Rows[i]["Cluster"].ToString().Trim();
+                    if (st == "active") activeCount++;
+                    else if (st == "pending") pendingCount++;
+                    if (cl != "" && !clusters.Contains(cl)) clusters.Add(cl);
                 }
             }
+
+            litActiveConnCount.Text = activeCount.ToString();
+            litPendingConnCount.Text = pendingCount.ToString();
+            litClustersSummary.Text = clusters.Count > 0 ? string.Join(" \u2022 ", clusters) : "Local Network";
+
+            gvConnections.DataSource = ds;
+            gvConnections.DataBind();
         }
 
         protected void gvConnections_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            string id = e.CommandArgument != null ? e.CommandArgument.ToString() : "";
-            var list = ViewState["AdminConnections"] as List<ConnectionRecord> ?? GetInitialConnections();
-            var item = list.Find(c => c.ConnId == id);
-            if (item != null)
+            int id = 0;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out id) || id <= 0) return;
+
+            startconn();
+            if (e.CommandName == "ApproveConn")
             {
-                if (e.CommandName == "ApproveConn")
-                {
-                    item.FilterKey = "active";
-                    item.StatusClass = "active";
-                    item.StatusText = "Active";
-                    lblConnStatus.Text = "Connection " + id + " (" + item.ShopA + " ↔ " + item.ShopB + ") approved.";
-                }
-                else if (e.CommandName == "DisconnectConn")
-                {
-                    item.FilterKey = "blocked";
-                    item.StatusClass = "rejected";
-                    item.StatusText = "Blocked";
-                    lblConnStatus.Text = "Connection " + id + " disconnected.";
-                }
+                admin.updateConnectionStatus(id, "Active");
+                lblConnStatus.Text = "Connection #" + id + " approved and active.";
                 lblConnStatus.Visible = true;
             }
-            ViewState["AdminConnections"] = list;
-            BindConnections();
+            else if (e.CommandName == "DisconnectConn")
+            {
+                admin.updateConnectionStatus(id, "Blocked");
+                lblConnStatus.Text = "Connection #" + id + " disconnected.";
+                lblConnStatus.Visible = true;
+            }
+
+            fillgrid();
         }
     }
 }

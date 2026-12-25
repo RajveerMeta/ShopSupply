@@ -1,4 +1,5 @@
 <%@ Page Title="Post Stock - ShopSupply" Language="C#" MasterPageFile="~/Site1.Master" AutoEventWireup="true" CodeBehind="PostStock.aspx.cs" Inherits="ShopSupply.Shop.PostStock" %>
+<%@ Register Src="~/Shop/ShopTopbar.ascx" TagPrefix="uc" TagName="ShopTopbar" %>
 
 <asp:Content ID="ContentHead" ContentPlaceHolderID="head" runat="server">
     <link rel="stylesheet" href="<%= ResolveUrl("~/Content/shop.css") %>" />
@@ -10,34 +11,7 @@
 <asp:Content ID="ContentMain" ContentPlaceHolderID="ContentPlaceHolder2" runat="server">
     <div class="shop-portal">
         
-        <!-- Shop Owner Secondary Command Topbar -->
-        <div class="shop-topbar">
-            <div class="shop-topbar-inner">
-                <div class="shop-identity">
-                    <div class="shop-avatar-badge" aria-hidden="true"><%= GetShopAvatar() %></div>
-                    <div class="shop-identity-info">
-                        <h2><%= GetShopName() %> <span class="badge-pill status-active" style="font-size:10px; padding:2px 8px;">Verified Supplier</span></h2>
-                        <p><%= GetShopDetails() %></p>
-                    </div>
-                </div>
-                <div class="shop-topbar-actions">
-                    <a href="MyStock.aspx" class="btn-shop btn-shop-outline btn-shop-sm" style="color:#ffffff; border-color:rgba(255,255,255,0.2);">&larr; Back to My Stock</a>
-                </div>
-            </div>
-            
-            <!-- Secondary Navigation Menu -->
-            <div class="shop-container">
-                <nav class="shop-subnav" aria-label="Shop Navigation">
-                    <a href="Dashboard.aspx">Dashboard</a>
-                    <a href="PostStock.aspx" class="is-active">Post Stock</a>
-                    <a href="MyStock.aspx">My Stock</a>
-                    <a href="Requests.aspx">Requests <span class="shop-subnav-badge">4</span></a>
-                    <a href="Notifications.aspx">Notifications <span class="shop-subnav-badge">3</span></a>
-                    <a href="Profile.aspx">My Profile</a>
-                    <a href="ShopSettings.aspx">Shop Settings</a>
-                </nav>
-            </div>
-        </div>
+        <uc:ShopTopbar ID="ShopTopbar1" runat="server" ActiveTab="PostStock" ActionText="&larr; Back to My Stock" ActionUrl="MyStock.aspx" IsActionPrimary="false" />
 
         <div class="shop-container">
             
@@ -335,7 +309,7 @@
                 <p>Verify your trade terms before publishing to the ShopSupply retailer exchange:</p>
                 <div style="background:var(--cream); padding:1rem; border-radius:var(--radius-sm); margin-bottom:1rem;">
                     <div style="font:700 15px var(--display); color:var(--ink); margin-bottom:4px;" id="modalPreviewTitle">Aashirvaad Sharbati Atta 10kg</div>
-                    <div style="font:12px var(--mono); color:var(--muted); margin-bottom:8px;">Offered by <%= GetShopName() %></div>
+                    <div style="font:12px var(--mono); color:var(--muted); margin-bottom:8px;">Offered by <%= Convert.ToString(Session["ShopName"]) != "" ? Server.HtmlEncode(Convert.ToString(Session["ShopName"])) : "Your Shop" %></div>
                     <div style="display:flex; justify-content:space-between; font:600 13px var(--mono); border-top:1px dashed var(--line); padding-top:8px;">
                         <span>Exchange Price: &#8377;<span id="modalPreviewPrice">--</span></span>
                         <span style="color:var(--status-active-text);">In Stock: <span id="modalPreviewQty">--</span></span>
